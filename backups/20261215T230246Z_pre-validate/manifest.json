@@ -1,0 +1,17 @@
+{
+  "checksums": {
+    "config/sources.yaml": "56088ca5e2def78e7a49262934776cc2d6a4dbd78494542e341d7ea6f5fc9d8f",
+    "config/taxonomy.yaml": "a863e9cc5be8d6d4213b756249a1e88b99fbdb1929d9e2c8667d439964b20682",
+    "config/thresholds.yaml": "e32fd715a78ad7f504c8c74dd9713852dcedd2496ec1c2d0666f0b5405cf7993",
+    "data/catalog.jsonl": "a79e4c782acb71f8453d8adf6555c0d2190569613ab80d90b3d9c8c2a72bfe1a",
+    "prompts/categorize_v1.md": "2bf9e1fa4ac3eb5cef30cfd000c9aa57d95554ab11fb882e9fa4dfd09b98a555",
+    "schemas/api_endpoint.schema.json": "fab23d5db1743981eb6e6afb799fe08ddadda99cf3ae603002ad2c4c4110719d"
+  },
+  "created_at": "20261215T230246Z",
+  "git_commit": "unknown",
+  "source_counts": {
+    "catalog_records": 98
+  },
+  "stage": "pre-validate",
+  "verified": true
+}

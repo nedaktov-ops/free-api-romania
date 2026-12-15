@@ -1,0 +1,6 @@
+{"title":"Buget DLAF","notes":"Bugetul Departamentului pentru Lupta Antifraudă","organization":"Departamentul pentru Lupta Antifraudă","groups":["finante"],"expected_primary_domain":"finance"}
+{"title":"Achiziții publice 2026","notes":"Informații publice din SEAP","organization":"SEAP","groups":["finante"],"expected_primary_domain":"procurement"}
+{"title":"Calitatea aerului","notes":"Măsurători validate calitatea aerului","organization":"ANPM","groups":["mediu-inconjurator"],"expected_primary_domain":"environment"}
+{"title":"Registrul hotărârilor","notes":"Registrul hotărârilor CJM","organization":"Consiliul Județean Mureș","groups":[],"expected_primary_domain":"administration"}
+{"title":"Spitale și unități sanitare","notes":"Lista unităților sanitare publice","organization":"Ministerul Sănătății","groups":["sanatate"],"expected_primary_domain":"healthcare"}
+{"title":"Unități administrativ-teritoriale SIRUTA","notes":"Nomenclatoare geografice","organization":"INS","groups":["nomenclatoare"],"expected_primary_domain":"administration"}

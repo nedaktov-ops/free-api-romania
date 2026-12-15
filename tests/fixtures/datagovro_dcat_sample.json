@@ -1,0 +1,39 @@
+{
+  "@graph": [
+    {
+      "@id": "https://data.gov.ro/organization/org-1",
+      "@type": ["http://xmlns.com/foaf/0.1/Organization"],
+      "http://xmlns.com/foaf/0.1/name": [{"@value": "Ministerul Sănătății"}]
+    },
+    {
+      "@id": "https://data.gov.ro/dataset/abc",
+      "@type": ["http://www.w3.org/ns/dcat#Dataset"],
+      "http://purl.org/dc/terms/title": [{"@value": "Unități sanitare"}],
+      "http://purl.org/dc/terms/description": [{"@value": "Lista unităților sanitare publice"}],
+      "http://purl.org/dc/terms/publisher": [{"@id": "https://data.gov.ro/organization/org-1"}],
+      "http://www.w3.org/ns/dcat#keyword": [{"@value": "sanatate"}],
+      "http://www.w3.org/ns/dcat#distribution": [
+        {"@id": "https://data.gov.ro/dataset/abc/resource/r1"},
+        {"@id": "https://data.gov.ro/dataset/abc/resource/r2"}
+      ]
+    },
+    {
+      "@id": "https://data.gov.ro/dataset/abc/resource/r1",
+      "@type": ["http://www.w3.org/ns/dcat#Distribution"],
+      "http://purl.org/dc/terms/title": [{"@value": "Unități sanitare CSV"}],
+      "http://purl.org/dc/terms/format": [{"@value": "CSV"}],
+      "http://www.w3.org/ns/dcat#accessURL": [
+        {"@id": "https://data.gov.ro/dataset/abc/resource/r1/download/unitati.csv"}
+      ]
+    },
+    {
+      "@id": "https://data.gov.ro/dataset/abc/resource/r2",
+      "@type": ["http://www.w3.org/ns/dcat#Distribution"],
+      "http://purl.org/dc/terms/title": [{"@value": "API JSON"}],
+      "http://purl.org/dc/terms/format": [{"@value": "JSON"}],
+      "http://www.w3.org/ns/dcat#accessURL": [
+        {"@id": "https://data.gov.ro/api/3/action/package_show?id=abc"}
+      ]
+    }
+  ]
+}

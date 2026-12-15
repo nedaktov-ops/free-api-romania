@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FREE API ROMANIA — Catalog de API-uri publice</title>
+<meta name="description" content="Catalog auto-actualizat de API-uri și date deschise ale instituțiilor publice din România.">
+<style>
+  :root {
+    --ink: #16202c; --muted: #5b6875; --line: #dfe5ea;
+    --paper: #fbfcfd; --card: #ffffff; --accent: #0b5d8f;
+    --accent-soft: #e8f2f9; --good: #157a4b; --warn: #a86400;
+    --bad: #9b2c2c; --quarantine: #6b4f8a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         color: var(--ink); background: var(--paper); }
+  a { color: var(--accent); }
+  header { background: var(--ink); color: #fff; padding: 2.5rem 1.25rem 2rem; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header .eyebrow { letter-spacing: .16em; text-transform: uppercase; font-size: .72rem;
+                    color: #9fc4de; margin: 0 0 .5rem; }
+  header h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.1; letter-spacing: -.02em; }
+  header p { max-width: 62ch; color: #cbd6e0; margin: .9rem 0 0; }
+  .stats { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.6rem; }
+  .stat strong { display: block; font-size: 1.5rem; color: #fff; }
+  .stat span { font-size: .78rem; color: #9fc4de; text-transform: uppercase; letter-spacing: .08em; }
+  main { padding: 1.75rem 1.25rem 4rem; }
+  .toolbar { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+  @media (min-width: 820px) { .toolbar { grid-template-columns: 260px 1fr; } }
+  .filters { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+             padding: 1.1rem; align-self: start; }
+  .filters h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em;
+                color: var(--muted); margin: 0 0 1rem; }
+  label { display: block; font-size: .78rem; font-weight: 600; color: var(--muted);
+          margin: .9rem 0 .3rem; }
+  input, select { width: 100%; padding: .6rem .7rem; border: 1px solid var(--line);
+                  border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button.clear { margin-top: 1rem; width: 100%; padding: .55rem; border: 1px solid var(--line);
+                 background: var(--paper); border-radius: 8px; cursor: pointer; font: inherit; }
+  .results { min-width: 0; }
+  .results-head { display: flex; justify-content: space-between; align-items: baseline;
+                  gap: 1rem; margin-bottom: .8rem; }
+  .results-head h2 { font-size: 1.05rem; margin: 0; }
+  .results-head span { color: var(--muted); font-size: .85rem; }
+  .list { display: grid; gap: .8rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+          padding: 1.1rem 1.2rem; }
+  .card h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+  .card p { margin: 0 0 .7rem; color: var(--muted); font-size: .9rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  .tag { font-size: .72rem; padding: .15rem .5rem; border-radius: 999px;
+         background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .tag.status-active { background: #e6f4ec; color: var(--good); }
+  .tag.status-degraded { background: #fff3dd; color: var(--warn); }
+  .tag.status-quarantined, .tag.status-discovered, .tag.status-pending_review { background: #f0eaf7; color: var(--quarantine); }
+  .tag.status-archived { background: #f3eaea; color: var(--bad); }
+  .card a.open { font-size: .85rem; font-weight: 600; text-decoration: none; }
+  .empty { padding: 3rem 1rem; text-align: center; color: var(--muted);
+           border: 1px dashed var(--line); border-radius: 12px; }
+  footer { color: var(--muted); font-size: .8rem; text-align: center; padding: 0 1rem 2rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+             overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Open data · România</p>
+    <h1>FREE API ROMANIA</h1>
+    <p>Catalog auto-actualizat cu API-uri și seturi de date deschise ale instituțiilor
+       publice din România. Fiecare intrare are o stare verificată și o sursă trasabilă.</p>
+    <div class="stats" id="stats" aria-label="Statistici catalog"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="toolbar">
+    <form class="filters" id="filters" aria-label="Filtre">
+      <h2>Filtre</h2>
+      <label for="q">Căutare</label>
+      <input id="q" type="search" placeholder="instituție, subiect, cuvânt cheie…" autocomplete="off">
+      <label for="institution">Instituție</label>
+      <select id="institution"><option value="">Toate</option></select>
+      <label for="sector">Domeniu</label>
+      <select id="sector"><option value="">Toate</option></select>
+      <label for="format">Format</label>
+      <select id="format"><option value="">Toate</option></select>
+      <label for="status">Stare</label>
+      <select id="status"><option value="">Toate</option></select>
+      <button class="clear" type="reset">Resetează filtrele</button>
+    </form>
+
+    <section class="results" aria-live="polite">
+      <div class="results-head">
+        <h2>Rezultate</h2>
+        <span id="count">—</span>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap">
+  Date sursă: <a href="https://data.gov.ro">data.gov.ro</a> (OGL-ROU 1.0) și
+  <a href="https://openadmindata.org">Open Admin Data</a> (CC BY 4.0).
+  Proiect open-source sub <a href="https://github.com/nedaktov-ops/free-api-romania">nedaktov-ops</a>.
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  const el = (id) => document.getElementById(id);
+  const fold = (s) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  let rows = [];
+
+  function stat(label, value) {
+    const wrap = document.createElement("div");
+    wrap.className = "stat";
+    const strong = document.createElement("strong");
+    strong.textContent = String(value);
+    const span = document.createElement("span");
+    span.textContent = label;
+    wrap.append(strong, span);
+    return wrap;
+  }
+
+  function fillSelect(id, values) {
+    const select = el(id);
+    values.forEach((value) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      select.append(option);
+    });
+  }
+
+  function unique(key) {
+    return [...new Set(rows.map((r) => r[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ro"));
+  }
+
+  function tag(text, className) {
+    const span = document.createElement("span");
+    span.className = "tag" + (className ? " " + className : "");
+    span.textContent = text;
+    return span;
+  }
+
+  function renderCard(row) {
+    const card = document.createElement("article");
+    card.className = "card";
+    const h3 = document.createElement("h3");
+    const link = document.createElement("a");
+    link.href = row.canonical_url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = row.title;
+    h3.append(link);
+    const p = document.createElement("p");
+    p.textContent = row.description || "Fără descriere disponibilă.";
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    if (row.institution_normalized) meta.append(tag(row.institution_normalized));
+    (row.sector_tags || []).forEach((s) => meta.append(tag(s)));
+    if (row.format) meta.append(tag(row.format.toUpperCase()));
+    if (row.protocol) meta.append(tag(row.protocol));
+    if (row.status) meta.append(tag(row.status, "status-" + row.status));
+    const open = document.createElement("a");
+    open.className = "open";
+    open.href = row.canonical_url;
+    open.target = "_blank";
+    open.rel = "noopener noreferrer";
+    open.textContent = "Deschide sursa ↗";
+    meta.append(open);
+    card.append(h3, p, meta);
+    return card;
+  }
+
+  function render() {
+    const q = fold(el("q").value);
+    const institution = el("institution").value;
+    const sector = el("sector").value;
+    const format = el("format").value;
+    const status = el("status").value;
+    const visible = rows.filter((r) => {
+      if (institution && r.institution_normalized !== institution) return false;
+      if (sector && !(r.sector_tags || []).includes(sector)) return false;
+      if (format && r.format !== format) return false;
+      if (status && r.status !== status) return false;
+      if (!q) return true;
+      return fold([r.title, r.description, r.institution_normalized,
+                   (r.sector_tags || []).join(" ")].join(" ")).includes(q);
+    });
+    el("count").textContent = visible.length + " rezultate";
+    const list = el("list");
+    list.replaceChildren();
+    if (!visible.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "Nicio intrare nu corespunde filtrelor selectate.";
+      list.append(empty);
+      return;
+    }
+    visible.slice(0, 300).forEach((r) => list.append(renderCard(r)));
+  }
+
+  async function load() {
+    try {
+      const response = await fetch("data/search_index.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = await response.json();
+      rows = data.endpoints || [];
+      const m = data.meta || {};
+      el("stats").replaceChildren(
+        stat("Intrări în catalog", m.total_in_catalog),
+        stat("Listate", m.listed),
+        stat("Sănătoase", m.healthy_count),
+        stat("Actualizat", (m.generated_at || "").slice(0, 10))
+      );
+      fillSelect("institution", unique("institution_normalized"));
+      fillSelect("sector", [...new Set(rows.flatMap((r) => r.sector_tags || []))].sort());
+      fillSelect("format", unique("format"));
+      fillSelect("status", unique("status"));
+      render();
+    } catch (err) {
+      const list = el("list");
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "Indexul nu poate fi încărcat. Rulează pipeline-ul pentru a genera data/search_index.json.";
+      list.append(empty);
+    }
+  }
+
+  ["q", "institution", "sector", "format", "status"].forEach((id) => {
+    el(id).addEventListener("input", render);
+    el(id).addEventListener("change", render);
+  });
+  el("filters").addEventListener("reset", () => setTimeout(render, 0));
+  load();
+})();
+</script>
+</body>
+</html>

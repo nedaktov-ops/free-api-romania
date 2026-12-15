@@ -1,0 +1,27 @@
+# Lifecycle and circuit-breaker thresholds. All ASSUMPTION until you confirm.
+schema_version: '1.0.0'
+
+lifecycle:
+  healthy: active
+  k1_degraded_after_failures: 3
+  k2_quarantine_after_failures: 7
+  k3_archive_after_days: 14
+  grace_period_days: 14
+  hard_delete_allowed: false          # non-negotiable: never hard-delete
+
+circuit_breaker:
+  max_mass_failure_ratio: 0.15        # >15% newly dead => halt
+  max_schema_error_ratio: 0.0
+  max_malformed_llm_ratio: 0.05
+  on_trip: pause_and_restore          # pause writers, restore snapshot, quarantine batch
+
+backups:
+  keep_daily: 7
+  keep_weekly: 4
+  verify_checksum: true
+  verify_jsonl_parse: true
+
+quotas:
+  max_requests_per_run: 200
+  max_endpoints_per_day: 300
+  max_subrequests_per_endpoint: 1

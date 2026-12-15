@@ -1,0 +1,127 @@
+"""Canonical ApiEndpoint construction, hashing, validation and curated-field merge."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import datetime, timezone
+from typing import Any
+
+from jsonschema import Draft202012Validator
+
+from . import config
+
+SCHEMA_VERSION = "1.0.0"
+SCHEMA_PATH = config.ROOT / "schemas" / "api_endpoint.schema.json"
+
+
+def utcnow() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def make_id(url: str) -> str:
+    return "ep_" + hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
+
+
+def content_hash(record: dict[str, Any]) -> str:
+    """Stable hash of a record excluding the hash field itself."""
+    payload = {k: v for k, v in record.items() if k != "content_hash"}
+    blob = json.dumps(
+        payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    )
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def new_endpoint(
+    *,
+    url: str,
+    title: str,
+    description: str = "",
+    institution_raw: str = "",
+    institution_normalized: str = "",
+    administrative_level: str = "other",
+    sector_tags: list[str] | None = None,
+    format: str = "other",
+    protocol: str = "unknown",
+    auth_required: Any = "unknown",
+    source_id: str = "",
+    discovery_method: str = "connector",
+    status: str = "discovered",
+    raw_record_ref: str = "",
+    ingest_run_id: str = "",
+) -> dict[str, Any]:
+    now = utcnow()
+    record = {
+        "id": make_id(url),
+        "canonical_url": url,
+        "title": title,
+        "description": description,
+        "institution_raw": institution_raw,
+        "institution_normalized": institution_normalized,
+        "administrative_level": administrative_level,
+        "sector_tags": sorted(set(sector_tags or [])),
+        "format": format,
+        "protocol": protocol,
+        "auth_required": auth_required,
+        "source_id": source_id,
+        "discovery_method": discovery_method,
+        "status": status,
+        "consecutive_failures": 0,
+        "latency_ms": {"p50": None, "p95": None, "last": None},
+        "first_seen": now,
+        "last_seen": now,
+        "last_verified": None,
+        "content_hash": "",
+        "schema_version": SCHEMA_VERSION,
+        "provenance": {
+            "raw_record_ref": raw_record_ref,
+            "ingest_run_id": ingest_run_id,
+            "prompt_version": None,
+            "model_id": None,
+            "curated_override_fields": [],
+        },
+    }
+    record["content_hash"] = content_hash(record)
+    return record
+
+
+def validator() -> Draft202012Validator:
+    with SCHEMA_PATH.open("r", encoding="utf-8") as handle:
+        schema = json.load(handle)
+    return Draft202012Validator(schema)
+
+
+def validate(record: dict[str, Any]) -> list[str]:
+    return sorted(e.message for e in validator().iter_errors(record))
+
+
+def is_valid(record: dict[str, Any]) -> bool:
+    return not validate(record)
+
+
+def merge_preserving_curated(
+    existing: dict[str, Any],
+    incoming: dict[str, Any],
+    *,
+    preserve_lifecycle: bool = True,
+) -> dict[str, Any]:
+    """Never blindly overwrite a manually curated field."""
+    curated = set(existing.get("provenance", {}).get("curated_override_fields", []))
+    merged = dict(existing)
+    for key, value in incoming.items():
+        if key in curated and key != "content_hash":
+            continue
+        merged[key] = value
+    # Ingest must not clobber lifecycle state; validation explicitly may update it.
+    if preserve_lifecycle:
+        for key in (
+            "status",
+            "consecutive_failures",
+            "first_seen",
+            "latency_ms",
+            "last_verified",
+        ):
+            merged[key] = existing.get(key, merged.get(key))
+    merged["last_seen"] = incoming.get("last_seen", utcnow())
+    merged["content_hash"] = content_hash(merged)
+    return merged

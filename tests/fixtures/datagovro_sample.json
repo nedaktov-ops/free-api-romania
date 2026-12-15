@@ -1,0 +1,45 @@
+{
+  "help": "https://data.gov.ro/api/3/action/help_show?name=package_search",
+  "success": true,
+  "result": {
+    "count": 2,
+    "results": [
+      {
+        "id": "buget-dlaf",
+        "title": "Buget DLAF",
+        "notes": "Bugetul Departamentului pentru Lupta Antifraudă",
+        "organization": {
+          "name": "departamentul-pentru-lupta-antifrauda",
+          "title": "Departamentul pentru Lupta Antifraudă"
+        },
+        "groups": [{"name": "finante"}],
+        "resources": [
+          {
+            "name": "Buget 2026",
+            "format": "XLSX",
+            "url": "https://data.gov.ro/dataset/buget-dlaf/resource/1/download/buget.xlsx"
+          },
+          {
+            "name": "API JSON",
+            "format": "JSON",
+            "url": "https://data.gov.ro/api/3/action/package_show?id=buget-dlaf"
+          }
+        ]
+      },
+      {
+        "id": "achizitii-publice-2026",
+        "title": "Achiziții publice 2026",
+        "notes": "Informații publice din SEAP referitoare la achizițiile procesate în anul 2026",
+        "organization": {"name": "seap", "title": "SEAP"},
+        "groups": [{"name": "finante"}],
+        "resources": [
+          {
+            "name": "Achiziții",
+            "format": "CSV",
+            "url": "https://data.gov.ro/dataset/achizitii-publice-2026/resource/2/download/achizitii.csv"
+          }
+        ]
+      }
+    ]
+  }
+}
