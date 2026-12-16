@@ -34,6 +34,7 @@ env:
   MAX_PROBES_PER_RUN: "40"
   USER_AGENT: "FreeApiRomaniaBot/0.2 (+https://github.com/nedaktov-ops/free-api-romania)"
   LLM_PROVIDER: ${{ secrets.LLM_PROVIDER }}
+  LLM_PROVIDER2: ${{ secrets.LLM_PROVIDER2 }}
   PROMPT_VERSION: ${{ vars.PROMPT_VERSION || 'v4' }}
 
 jobs:
@@ -59,6 +60,7 @@ jobs:
           # Legacy single-provider path (lowest priority).
           LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_API_KEY2: ${{ secrets.LLM_API_KEY2 }}
           LLM_MODEL_ID: ${{ secrets.LLM_MODEL_ID }}
         run: |
           if [ "${{ inputs.evaluate_only }}" = "true" ]; then

@@ -129,10 +129,24 @@ class Enricher:
         self.registry_en = registry_en or {}
 
     def available_providers(self) -> list[dict[str, str]]:
-        """Providers with a key (and, for generic, a base URL), in priority order."""
+        """Providers with a key, in priority order.
+
+        Accepts both the documented names (GEMINI_API_KEY/GROQ_API_KEY) and the
+        owner's actual GitHub Secrets (LLM_API_KEY + LLM_PROVIDER,
+        LLM_API_KEY2 + LLM_PROVIDER2), which are labeled by provider.
+        """
+        hints = [
+            (config.env("LLM_PROVIDER", "").lower(), config.env("LLM_API_KEY", "")),
+            (config.env("LLM_PROVIDER2", "").lower(), config.env("LLM_API_KEY2", "")),
+        ]
         result = []
         for spec in PROVIDERS:
             key = config.env(spec["key_env"])
+            if not key:
+                for hint, candidate in hints:
+                    if candidate and spec["name"] in hint:
+                        key = candidate
+                        break
             url = config.env(spec.get("url_env", "")) or spec.get("url", "")
             if not key or not url:
                 continue

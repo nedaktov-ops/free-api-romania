@@ -19,6 +19,26 @@ def _payload(**overrides):
     return json.dumps(base)
 
 
+def test_secret_alias_mapping(monkeypatch, tmp_path):
+    for name in (
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "OPENROUTER_API_KEY",
+        "LLM_BASE_URL",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("LLM_API_KEY", "gemini-label-key")
+    monkeypatch.setenv("LLM_PROVIDER2", "groq")
+    monkeypatch.setenv("LLM_API_KEY2", "groq-label-key")
+    enricher = Enricher(
+        llm_call=lambda p, m: _payload(), cache_path=tmp_path / "c.jsonl"
+    )
+    providers = {p["name"]: p["key"] for p in enricher.available_providers()}
+    assert providers["gemini"] == "gemini-label-key"
+    assert providers["groq"] == "groq-label-key"
+
+
 def test_high_confidence_deterministic_skips_llm():
     calls = []
     ep = new_endpoint(
