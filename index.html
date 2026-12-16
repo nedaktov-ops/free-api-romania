@@ -18,10 +18,16 @@
   header p{max-width:64ch;color:#cbd6e0;margin:.9rem 0 0}
   .stats{display:flex;flex-wrap:wrap;gap:1.5rem;margin-top:1.5rem}
   .stat strong{display:block;font-size:1.45rem}.stat span{font-size:.75rem;color:#9fc4de;text-transform:uppercase;letter-spacing:.08em}
-  .langbar{display:flex;gap:.4rem;margin-top:1.2rem}
-  .langbar button{background:transparent;border:1px solid #557;color:#cbd6e0;padding:.3rem .8rem;border-radius:999px;cursor:pointer;font:inherit;font-size:.8rem}
-  .langbar button[aria-pressed=true]{background:#fff;color:var(--ink)}
+  .bar{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.2rem;align-items:center}
+  .bar button,.bar a{background:transparent;border:1px solid #557;color:#cbd6e0;padding:.3rem .8rem;border-radius:999px;cursor:pointer;font:inherit;font-size:.8rem;text-decoration:none}
+  .bar button[aria-pressed=true]{background:#fff;color:var(--ink)}
+  .bar a:hover,.bar button:hover{border-color:#9fc4de;color:#fff}
+  .api-bar{font-size:.78rem;color:#9fc4de;margin-top:.7rem}
+  .api-bar a{color:#9fc4de;text-decoration:underline}
   main{padding:1.7rem 1.2rem 4rem}
+  .tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.2rem}
+  .tabs button{padding:.55rem .9rem;border:1px solid var(--line);background:#fff;border-radius:999px;cursor:pointer;font:inherit;font-size:.85rem;color:var(--muted)}
+  .tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
   .toolbar{display:grid;grid-template-columns:1fr;gap:1rem}
   @media(min-width:850px){.toolbar{grid-template-columns:270px 1fr}}
   .filters{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.1rem;align-self:start}
@@ -34,14 +40,26 @@
   .results-head h2{font-size:1.05rem;margin:0}.results-head span{color:var(--muted);font-size:.85rem}
   .list{display:grid;gap:.8rem}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.2rem}
-  .card h3{margin:0 0 .35rem;font-size:1.05rem}.card p{margin:0 0 .7rem;color:var(--muted);font-size:.9rem}
-  .meta{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+  .card h3{margin:0;font-size:1.05rem}
+  .card h3 button{all:unset;cursor:pointer;color:var(--ink);font-weight:600}
+  .card h3 button:hover{color:var(--accent)}
+  .card .desc{margin:.35rem 0 .7rem;color:var(--muted);font-size:.9rem}
+  .meta{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.5rem}
   .tag{font-size:.72rem;padding:.15rem .5rem;border-radius:999px;background:var(--soft);color:var(--accent);font-weight:600}
-  .tag.ok{background:#e6f4ec;color:var(--good)}.tag.warn{background:#fff3dd;color:var(--warn)}.tag.review{background:#f0eaf7;color:#6b4f8a}
+  .tag.ok{background:#e6f4ec;color:var(--good)}.tag.warn{background:#fff3dd;color:var(--warn)}
+  .tag.review{background:#f0eaf7;color:#6b4f8a}.tag.muted{background:#eef1f4;color:var(--muted)}
   .sources{font-size:.78rem;color:var(--muted);margin-top:.6rem}
-  .sources a{margin-right:.6rem}
+  .resources{display:none;margin-top:.9rem;border-top:1px solid var(--line);padding-top:.7rem}
+  .card.open .resources{display:block}
+  .res{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.45rem 0;border-bottom:1px dashed var(--line)}
+  .res:last-child{border-bottom:0}
+  .res a.url{flex:1 1 240px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.86rem}
+  .res button.small{font:inherit;font-size:.74rem;padding:.2rem .5rem;border:1px solid var(--line);background:var(--paper);border-radius:6px;cursor:pointer}
+  .res button.small.copied{background:var(--good);color:#fff;border-color:var(--good)}
+  .res a.report{font-size:.76rem;color:var(--muted)}
   .empty{padding:3rem 1rem;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
   footer{color:var(--muted);font-size:.8rem;text-align:center;padding:0 1rem 2rem}
+  footer a{margin:0 .3rem}
 </style>
 </head>
 <body>
@@ -50,106 +68,210 @@
   <h1>FREE API ROMANIA</h1>
   <p id="intro"></p>
   <div class="stats" id="stats"></div>
-  <div class="langbar" role="group" aria-label="Language">
+  <div class="bar" id="langbar" role="group" aria-label="Language">
     <button type="button" data-lang="ro" aria-pressed="true">Română</button>
     <button type="button" data-lang="en" aria-pressed="false">English</button>
   </div>
+  <div class="api-bar" id="apibar"></div>
 </div></header>
 
-<main class="wrap"><div class="toolbar">
-  <form class="filters" id="filters" aria-label="Filters">
-    <h2 id="filters-title"></h2>
-    <label for="q" id="lbl-q"></label><input id="q" type="search" autocomplete="off">
-    <label for="institution" id="lbl-inst"></label><select id="institution"></select>
-    <label for="topic" id="lbl-topic"></label><select id="topic"></select>
-    <label for="rtype" id="lbl-type"></label><select id="rtype"></select>
-    <label for="auth" id="lbl-auth"></label><select id="auth"></select>
-    <label for="health" id="lbl-health"></label><select id="health"></select>
-    <button class="clear" type="reset" id="reset"></button>
-  </form>
-  <section class="results" aria-live="polite">
-    <div class="results-head"><h2 id="results-title"></h2><span id="count"></span></div>
-    <div class="list" id="list"></div>
-  </section>
-</div></main>
+<main class="wrap">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="toolbar">
+    <form class="filters" id="filters" aria-label="Filters">
+      <h2 id="filters-title"></h2>
+      <label for="q" id="lbl-q"></label><input id="q" type="search" autocomplete="off">
+      <label for="institution" id="lbl-inst"></label><select id="institution"></select>
+      <label for="topic" id="lbl-topic"></label><select id="topic"></select>
+      <label for="rtype" id="lbl-type"></label><select id="rtype"></select>
+      <label for="auth" id="lbl-auth"></label><select id="auth"></select>
+      <label for="health" id="lbl-health"></label><select id="health"></select>
+      <button class="clear" type="reset" id="reset"></button>
+    </form>
+    <section class="results" aria-live="polite">
+      <div class="results-head"><h2 id="results-title"></h2><span id="count"></span></div>
+      <div class="list" id="list"></div>
+    </section>
+  </div>
+</main>
 
 <footer class="wrap">
   <span id="footer"></span>
-  <span>· <a href="data/catalog.json">catalog.json</a> · <a href="data/feeds.json">feeds.json</a></span>
+  <div id="footerlinks" style="margin-top:.5rem"></div>
 </footer>
 
 <script>
 (function(){
   "use strict";
   const $=id=>document.getElementById(id);
-  const I18N={ro:{intro:"Catalog auto-actualizat cu API-uri și seturi de date deschise ale instituțiilor publice din România. Vizualizarea implicită arată API-urile și fluxurile live.",filters:"Filtre",q:"Căutare",inst:"Instituție",topic:"Domeniu",type:"Tip resursă",auth:"Autentificare",health:"Sănătate",reset:"Resetează",results:"Rezultate",count:n=>n+" rezultate",empty:"Nicio intrare nu corespunde filtrelor.",footer:"Date: data.gov.ro (OGL-ROU 1.0), Open Admin Data (CC BY 4.0).",titles:"Titlu",sources:"Surse"},en:{intro:"Self-updating catalog of public APIs and open datasets from Romanian public institutions. The default view shows live APIs and feeds.",filters:"Filters",q:"Search",inst:"Institution",topic:"Topic",type:"Resource type",auth:"Authentication",health:"Health",reset:"Reset filters",results:"Results",count:n=>n+" results",empty:"No entries match the filters.",footer:"Sources: data.gov.ro (OGL-ROU 1.0), Open Admin Data (CC BY 4.0).",titles:"Title",sources:"Sources"}};
-  let lang="ro", rows=[], meta={};
+  const LIVE=new Set(["LIVE_API","DYNAMIC_FEED"]);
+  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const T={ro:{
+    intro:"Catalog auto-actualizat cu API-uri și seturi de date deschise ale instituțiilor publice din România. Implicit: API-uri live și fluxuri.",
+    tabs:{live:n=>"Live APIs & Feeds ("+n+")",all:n=>"Toate datele ("+n+")",static:n=>"Fișiere statice ("+n+")"},
+    filters:"Filtre",q:"Căutare",inst:"Instituție",topic:"Domeniu",type:"Tip resursă",auth:"Autentificare",health:"Stare",reset:"Resetează",
+    results:"Rezultate",count:n=>n+" rezultate",empty:"Nicio intrare nu corespunde filtrelor.",
+    unclassified:"Instituție neclasificată",unclassifiedEn:"Unclassified institution",
+    verified:"Verificat",resources:"Resurse",copy:"Copiază URL",curl:"Copiază cURL",copied:"Copiat!",
+    report:"Raportează link rupt",submit:"+ Propune un API",apiBar:"Meta-API:",
+    footer:"Date: data.gov.ro (OGL-ROU 1.0), Open Admin Data (CC BY 4.0)."
+  },en:{
+    intro:"Self-updating catalog of public APIs and open datasets from Romanian public institutions. Default: live APIs and feeds.",
+    tabs:{live:n=>"Live APIs & Feeds ("+n+")",all:n=>"All Datasets ("+n+")",static:n=>"Static Files ("+n+")"},
+    filters:"Filters",q:"Search",inst:"Institution",topic:"Topic",type:"Resource type",auth:"Authentication",health:"Health",reset:"Reset filters",
+    results:"Results",count:n=>n+" results",empty:"No entries match the filters.",
+    unclassified:"Unclassified institution",unclassifiedEn:"Unclassified institution",
+    verified:"Verified",resources:"Resources",copy:"Copy URL",curl:"Copy cURL",copied:"Copied!",
+    report:"Report broken link",submit:"+ Submit an API",apiBar:"Meta-API:",
+    footer:"Sources: data.gov.ro (OGL-ROU 1.0), Open Admin Data (CC BY 4.0)."
+  }};
+  let lang="ro", tab="live", rows=[];
   const fold=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   const pick=(o,a,b)=>o[a]||o[b]||"";
+  const hasLive=p=>(p.resource_types||[]).some(t=>LIVE.has(t));
+  const isUUID=s=>UUID.test(String(s||""));
+  function instName(p){
+    const raw=pick(p,"institution_"+lang,"institution_ro");
+    return isUUID(raw)||!raw ? (lang==="ro"?T.ro.unclassified:T.en.unclassified) : raw;
+  }
+  function authOf(p){
+    const rs=p.resources||[];
+    if(!rs.length)return "unknown";
+    const vals=rs.map(r=>r.auth_required);
+    if(vals.every(v=>v===false||v===undefined))return "none";
+    if(vals.some(v=>v===true||v==="oauth2_certificate"||v==="api_key"))return "required";
+    return "unknown";
+  }
+  function verifiedOf(p){
+    const dates=(p.resources||[]).map(r=>r.last_verified).filter(Boolean);
+    return p.last_verified||(dates.length?dates.sort().pop():null);
+  }
   function stat(label,value){const w=document.createElement("div");w.className="stat";const s=document.createElement("strong");s.textContent=String(value);const l=document.createElement("span");l.textContent=label;w.append(s,l);return w}
+  function link(href,text,cls){const a=document.createElement("a");a.href=href;a.textContent=text;if(cls)a.className=cls;return a}
   function setLang(next){
-    lang=next;const t=I18N[lang];
-    document.documentElement.lang=lang;
+    lang=next;const t=T[lang];document.documentElement.lang=lang;
     $("intro").textContent=t.intro;$("filters-title").textContent=t.filters;
     $("lbl-q").textContent=t.q;$("lbl-inst").textContent=t.inst;$("lbl-topic").textContent=t.topic;
     $("lbl-type").textContent=t.type;$("lbl-auth").textContent=t.auth;$("lbl-health").textContent=t.health;
     $("reset").textContent=t.reset;$("results-title").textContent=t.results;$("footer").textContent=t.footer;
-    document.querySelectorAll(".langbar button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
-    render();
+    $("langbar").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
+    buildApiBar();renderTabs();populateFilters();render();
   }
-  function fill(id,values){const s=$(id);s.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="—";s.append(o);values.sort().forEach(v=>{const x=document.createElement("option");x.value=v;x.textContent=v;s.append(x)})}
+  function buildApiBar(){
+    const bar=$("apibar");bar.replaceChildren(document.createTextNode(T[lang].apiBar+" "));
+    [["catalog.json","catalog.json"],["feeds.json","feeds.json"],["search_index.json","search_index.json"]].forEach(([f,l])=>{
+      bar.append(link("data/"+f,l));bar.append(document.createTextNode(" · "));
+    });
+    bar.append(link("https://github.com/nedaktov-ops/free-api-romania/issues/new?template=new-api.yml",T[lang].submit));
+  }
+  function renderTabs(){
+    const counts={live:rows.filter(hasLive).length,all:rows.length,static:rows.filter(p=>!hasLive(p)).length};
+    const tabs=$("tabs");tabs.replaceChildren();
+    ["live","all","static"].forEach(name=>{
+      const b=document.createElement("button");b.type="button";b.setAttribute("role","tab");
+      b.setAttribute("aria-selected",String(tab===name));b.textContent=T[lang].tabs[name](counts[name]);
+      b.addEventListener("click",()=>{tab=name;renderTabs();render()});tabs.append(b);
+    });
+  }
+  function populateFilters(){
+    const fill=(id,values)=>{const s=$(id);s.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="—";s.append(o);values.sort().forEach(v=>{const x=document.createElement("option");x.value=v;x.textContent=v;s.append(x)})};
+    fill("institution",[...new Set(rows.map(instName))].filter(Boolean));
+    fill("topic",[...new Set(rows.flatMap(r=>r.domain_tags||[]))]);
+    fill("rtype",[...new Set(rows.flatMap(r=>r.resource_types||[]))]);
+    fill("auth",[...new Set(rows.map(authOf))]);
+    fill("health",[...new Set(rows.flatMap(r=>(r.resources||[]).map(x=>x.health_status).filter(Boolean)))]);
+  }
   function tag(text,cls){const s=document.createElement("span");s.className="tag"+(cls?" "+cls:"");s.textContent=text;return s}
-  function authOf(e){return e.auth_required===true?"required":e.auth_required===false?"none":"unknown"}
+  function copyButton(text,label){
+    const b=document.createElement("button");b.type="button";b.className="small";b.textContent=label;
+    b.addEventListener("click",async()=>{
+      try{await navigator.clipboard.writeText(text)}catch(e){
+        const t=document.createElement("textarea");t.value=text;document.body.append(t);t.select();document.execCommand("copy");t.remove();
+      }
+      b.textContent=T[lang].copied;b.classList.add("copied");
+      setTimeout(()=>{b.textContent=label;b.classList.remove("copied")},1300);
+    });return b;
+  }
+  function resourceRow(r,p){
+    const row=document.createElement("div");row.className="res";
+    const label=(r.title_ro||r.canonical_url||"").split("/").pop().slice(0,64);
+    row.append(link(r.canonical_url,label,"url"));
+    row.append(tag((r.format||r.protocol||"api").toUpperCase(),"muted"));
+    if(r.http_method==="POST")row.append(tag("POST","warn"));
+    if(r.auth_required==="oauth2_certificate"||r.auth_required==="api_key")row.append(tag("AUTH","warn"));
+    if(r.health_status)row.append(tag(r.health_status,r.health_status==="healthy"?"ok":"muted"));
+    row.append(copyButton(r.canonical_url,T[lang].copy));
+    row.append(copyButton("curl -X "+(r.http_method||"GET")+' "'+r.canonical_url+'"',T[lang].curl));
+    const issue="https://github.com/nedaktov-ops/free-api-romania/issues/new?template=broken-link.yml"
+      +"&endpoint_id="+encodeURIComponent(r.id||p.id)
+      +"&url="+encodeURIComponent(r.canonical_url||"")
+      +"&status="+encodeURIComponent("404 / 410 (gone)");
+    row.append(link(issue,T[lang].report,"report"));
+    return row;
+  }
   function card(p){
     const el=document.createElement("article");el.className="card";
-    const h=document.createElement("h3");h.textContent=pick(p,"title_"+lang,"title_ro");el.append(h);
-    const d=document.createElement("p");d.textContent=pick(p,"description_"+lang,"description_ro")||"—";el.append(d);
+    const h=document.createElement("h3");const titleBtn=document.createElement("button");
+    titleBtn.type="button";titleBtn.textContent=pick(p,"title_"+lang,"title_ro");
+    const resources=p.resources||[];
+    titleBtn.addEventListener("click",()=>el.classList.toggle("open"));
+    h.append(titleBtn);el.append(h);
+    const d=document.createElement("p");d.className="desc";d.textContent=pick(p,"description_"+lang,"description_ro")||"—";el.append(d);
     const m=document.createElement("div");m.className="meta";
-    m.append(tag(pick(p,"institution_"+lang,"institution_ro")));
+    m.append(tag(instName(p)));
     (p.domain_tags||[]).forEach(t=>m.append(tag(t)));
-    (p.resource_types||[]).forEach(t=>m.append(tag(t,t==="LIVE_API"?"ok":t==="DYNAMIC_FEED"?"warn":"")));
-    m.append(tag(authOf(p)));
-    if(p.status==="needs_review")m.append(tag("needs_review","review"));
+    (p.resource_types||[]).forEach(t=>m.append(tag(t,t==="LIVE_API"?"ok":t==="DYNAMIC_FEED"?"warn":"muted")));
+    m.append(tag(authOf(p),"muted"));
+    if(p.review_status==="needs_review")m.append(tag("needs_review","review"));
     el.append(m);
     const s=document.createElement("div");s.className="sources";
-    s.textContent=(lang==="ro"?"Verificat: ":"Verified: ")+(p.last_verified||"—")+" · "+(lang==="ro"?"Resurse: ":"Resources: ")+p.child_count;
+    s.textContent=T[lang].verified+": "+(verifiedOf(p)||"—")+" · "+T[lang].resources+": "+(resources.length||p.child_count||0);
     el.append(s);
+    if(resources.length){
+      const box=document.createElement("div");box.className="resources";
+      resources.forEach(r=>box.append(resourceRow(r,p)));
+      el.append(box);
+      if(resources.length===1)el.classList.add("open");
+    }
     return el;
   }
   function render(){
     const q=fold($("q").value);
-    const vis=rows.filter(r=>{
-      if($("institution").value&&pick(r,"institution_"+lang,"institution_ro")!==$("institution").value)return false;
+    let vis=rows.filter(r=>{
+      if(tab==="live"&&!hasLive(r))return false;
+      if(tab==="static"&&hasLive(r))return false;
+      if($("institution").value&&instName(r)!==$("institution").value)return false;
       if($("topic").value&&!(r.domain_tags||[]).includes($("topic").value))return false;
       if($("rtype").value&&!(r.resource_types||[]).includes($("rtype").value))return false;
       if($("auth").value&&authOf(r)!==$("auth").value)return false;
-      if($("health").value&&r.status!==$("health").value)return false;
-      return !q||fold([r.title_ro,r.title_en,r.description_ro,r.description_en,pick(r,"institution_"+lang,"institution_ro"),(r.domain_tags||[]).join(" ")].join(" ")).includes(q);
+      if($("health").value&&!(r.resources||[]).some(x=>x.health_status===$("health").value))return false;
+      return !q||fold([r.title_ro,r.title_en,r.description_ro,r.description_en,instName(r),(r.domain_tags||[]).join(" ")].join(" ")).includes(q);
     });
-    $("count").textContent=I18N[lang].count(vis.length);
+    vis=vis.slice().sort((a,b)=>{
+      if(tab==="all"&&hasLive(a)!==hasLive(b))return hasLive(a)?-1:1;
+      return (b.confidence||0)-(a.confidence||0);
+    });
+    $("count").textContent=T[lang].count(vis.length);
     const list=$("list");list.replaceChildren();
-    if(!vis.length){const e=document.createElement("div");e.className="empty";e.textContent=I18N[lang].empty;list.append(e);return}
+    if(!vis.length){const e=document.createElement("div");e.className="empty";e.textContent=T[lang].empty;list.append(e);return}
     vis.slice(0,500).forEach(r=>list.append(card(r)));
   }
   async function load(){
     try{
       const res=await fetch("data/search_index.json",{cache:"no-store"});
       if(!res.ok)throw new Error("HTTP "+res.status);
-      const d=await res.json();rows=d.endpoints||[];meta=d.meta||{};
-      $("stats").replaceChildren(
-        stat(I18N[lang].results,meta.listed_parents),stat("Live APIs",meta.live_endpoints),
-        stat("Endpoints",meta.total_endpoints),stat("Updated",(meta.generated_at||"").slice(0,10)));
-      fill("institution",[...new Set(rows.map(r=>pick(r,"institution_"+lang,"institution_ro")))].filter(Boolean));
-      fill("topic",[...new Set(rows.flatMap(r=>r.domain_tags||[]))]);
-      fill("rtype",[...new Set(rows.flatMap(r=>r.resource_types||[]))]);
-      fill("auth",[...new Set(rows.map(authOf))]);
-      fill("health",[...new Set(rows.map(r=>r.status))]);
+      const d=await res.json();rows=d.endpoints||[];
+      const meta=d.meta||{};
+      $("stats").replaceChildren(stat(T[lang].results,meta.listed_parents),stat("Live APIs",meta.live_endpoints),stat("Endpoints",meta.total_endpoints),stat("Updated",(meta.generated_at||"").slice(0,10)));
+      const fl=$("footerlinks");fl.replaceChildren();
+      [["catalog.json","catalog.json"],["feeds.json","feeds.json"],["search_index.json","search_index.json"]].forEach(([f,l])=>{fl.append(link("data/"+f,l));fl.append(document.createTextNode(" · "))});
+      fl.append(link("https://github.com/nedaktov-ops/free-api-romania/issues/new?template=new-api.yml",T[lang].submit));
       setLang(lang);
     }catch(err){const e=document.createElement("div");e.className="empty";e.textContent="Index unavailable — run the pipeline.";$("list").append(e)}
   }
   ["q","institution","topic","rtype","auth","health"].forEach(id=>{$(id).addEventListener("input",render);$(id).addEventListener("change",render)});
   $("filters").addEventListener("reset",()=>setTimeout(render,0));
-  document.querySelectorAll(".langbar button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
+  $("langbar").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
   load();
 })();
 </script>

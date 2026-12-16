@@ -45,6 +45,7 @@ CHILD_FIELDS = (
     "resource_type",
     "format",
     "protocol",
+    "http_method",
     "auth_required",
     "health_status",
     "latency_ms",
@@ -56,6 +57,31 @@ CHILD_FIELDS = (
     "license",
     "attribution",
 )
+RESOURCE_FIELDS = (
+    "id",
+    "canonical_url",
+    "resource_type",
+    "format",
+    "protocol",
+    "http_method",
+    "auth_required",
+    "health_status",
+    "last_verified",
+)
+
+
+def _resources_by_parent(
+    endpoints: list[dict[str, Any]],
+) -> dict[str, list[dict[str, Any]]]:
+    from .parents import parent_key
+
+    result: dict[str, list[dict[str, Any]]] = {}
+    for endpoint in endpoints:
+        key = endpoint.get("parent_id") or parent_key(endpoint)
+        result.setdefault(key, []).append(
+            {field: endpoint.get(field) for field in RESOURCE_FIELDS}
+        )
+    return result
 
 
 def _write(path: Path, payload: Any, dry_run: bool) -> int:
@@ -91,6 +117,13 @@ def build_outputs(
         and p.get("review_status") != "needs_review"
     ]
     listed_parents.sort(key=lambda p: p.get("confidence") or 0, reverse=True)
+    by_parent = _resources_by_parent(endpoints)
+
+    def parent_row(parent: dict[str, Any]) -> dict[str, Any]:
+        row = {k: parent.get(k) for k in PARENT_FIELDS}
+        row["resources"] = by_parent.get(parent["id"], [])
+        return row
+
     meta = {
         "generated_at": now,
         "schema_version": config.SCHEMA_VERSION_V2,
@@ -123,9 +156,7 @@ def build_outputs(
             config.INDEX_PATH,
             {
                 "meta": meta,
-                "endpoints": [
-                    {k: p.get(k) for k in PARENT_FIELDS} for p in listed_parents
-                ],
+                "endpoints": [parent_row(p) for p in listed_parents],
             },
             dry_run,
         ),

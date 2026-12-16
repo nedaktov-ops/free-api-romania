@@ -34,13 +34,15 @@ def test_high_confidence_deterministic_skips_llm():
     assert "finance" in result["sector_tags"]
 
 
-def test_schema_and_confidence_clamp():
+def test_schema_and_confidence_clamp(tmp_path):
     raw = json.loads(_payload(confidence=1.5))
     assert llm_output_errors(raw) == []
     ep = new_endpoint(
         url="https://example.org/clamp", title="Misterios", description=""
     )
-    enricher = Enricher(llm_call=lambda p, m: json.dumps(raw))
+    enricher = Enricher(
+        llm_call=lambda p, m: json.dumps(raw), cache_path=tmp_path / "cache.jsonl"
+    )
     enricher.enrich(ep, force_llm=True)
     assert list(enricher.cache.values())[0]["result"]["confidence"] == 1.0
     assert llm_output_errors({"primary_domain": "finance"})

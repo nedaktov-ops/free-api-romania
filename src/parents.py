@@ -10,11 +10,31 @@ from .models import content_hash, make_parent_id, new_parent, utcnow
 from .storage import dedupe
 
 
+RO_MONTHS = (
+    "ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|"
+    "noiembrie|decembrie|ian|feb|mar|apr|iun|iul|aug|sep|oct|nov|dec"
+)
+
+
+def series_title(title: str) -> str:
+    """Strip file extensions and date stamps so daily/monthly packages share a parent."""
+    text = re.sub(r"\s+", " ", (title or "").strip())
+    text = re.sub(r"\.(xlsx?|csv|json|pdf|zip|xml)$", "", text, flags=re.IGNORECASE)
+    text = re.sub(
+        rf"\b\d{{1,2}}\s+(?:{RO_MONTHS})\s+\d{{4}}\b", "", text, flags=re.IGNORECASE
+    )
+    text = re.sub(rf"\b(?:{RO_MONTHS})\s+\d{{4}}\b", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\b\d{4}-\d{2}(?:-\d{2})?\b", "", text)
+    text = re.sub(r"\b\d{1,2}[-_]\d{1,2}[-_]\d{2,4}\b", "", text)
+    text = re.sub(r"\b\d{1,2}\s+\d{4}\b", "", text)
+    return re.sub(r"[\s_—–-]+$", "", text).strip()
+
+
 def parent_key(endpoint: dict[str, Any]) -> str:
     explicit = endpoint.get("parent_id")
     if explicit:
         return str(explicit)
-    title = re.sub(r"\s+", " ", (endpoint.get("title") or "").strip()).lower()
+    title = series_title(endpoint.get("title", "")).lower()
     title = re.sub(r"\s+—\s+.*$", "", title)
     institution = (endpoint.get("institution_normalized") or "").lower()
     source = endpoint.get("source_id", "")
@@ -33,10 +53,13 @@ def build_parents(
     for key, children in groups.items():
         first = children[0]
         pid = key if re.fullmatch(r"ds_[0-9a-f]{16}", key) else make_parent_id(key)
+        for child in children:
+            child["parent_id"] = pid
         base = dict(previous.get(pid, {}))
         if not base:
             base = new_parent(
-                title_ro=first.get("title", "Untitled"),
+                title_ro=series_title(first.get("title", ""))
+                or first.get("title", "Untitled"),
                 title_en=first.get("title_en", ""),
                 description_ro=first.get("description", ""),
                 description_en=first.get("description_en", ""),

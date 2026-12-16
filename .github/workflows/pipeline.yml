@@ -31,6 +31,7 @@ env:
   PIPELINE_MODE: run
   MAX_REQUESTS_PER_RUN: "200"
   MAX_ENDPOINTS_PER_DAY: "300"
+  MAX_PROBES_PER_RUN: "40"
   USER_AGENT: "FreeApiRomaniaBot/0.2 (+https://github.com/nedaktov-ops/free-api-romania)"
   LLM_PROVIDER: ${{ secrets.LLM_PROVIDER }}
   PROMPT_VERSION: ${{ vars.PROMPT_VERSION || 'v4' }}
@@ -38,7 +39,7 @@ env:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

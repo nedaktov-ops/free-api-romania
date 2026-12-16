@@ -26,7 +26,16 @@ sources/*.yaml ──> declarative registry ──> generic adapter ──> chil
 | `src/parents.py` | Parent Dataset/Service aggregation (1:many) |
 | `src/publish.py` | Static meta-API outputs with `last_verified` |
 | `src/backup.py` | Verified snapshots + gzip archives + retention |
-| `index.html` | Bilingual faceted UI (no map in v1) |
+| `index.html` | Bilingual faceted UI with default Live APIs/Feeds tab, date-series parents, UUID masking, expandable resources, Copy URL/cURL, issue links (no map in v1) |
+| `src/evaluate.py` | Golden-set per-field accuracy gate before auto-publish |
+
+## UI rules
+
+- Default tab is `Live APIs & Feeds`; `All` sorts live resources first.
+- Raw CKAN UUID institution names are never displayed; the raw value stays in `catalog.json`.
+- Each parent card exposes child resources with format badges, copy buttons and a pre-filled
+  broken-link issue link. A developer meta-API bar links `catalog.json`, `feeds.json`,
+  `search_index.json` and the new-API issue template.
 
 ## Invariants
 

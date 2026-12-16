@@ -72,6 +72,30 @@ def test_parent_aggregation_groups_children():
     assert set(built[0]["resource_types"]) == {"STATIC_DATASET", "LIVE_API"}
 
 
+def test_date_stamped_packages_collapse_into_one_series():
+    from src.parents import series_title
+
+    a = new_endpoint(
+        url="https://example.org/a.xls",
+        title="Plati PNRR 10 noiembrie 2026.xls",
+        institution_raw="MFP",
+        institution_normalized="MFP",
+        source_id="data.gov.ro",
+    )
+    b = new_endpoint(
+        url="https://example.org/b.xls",
+        title="Plati PNRR 11 noiembrie 2026.xls",
+        institution_raw="MFP",
+        institution_normalized="MFP",
+        source_id="data.gov.ro",
+    )
+    assert series_title(a["title"]) == series_title(b["title"])
+    built = build_parents([a, b])
+    assert len(built) == 1
+    assert built[0]["child_count"] == 2
+    assert "noiembrie" not in built[0]["title_ro"].lower()
+
+
 def test_publish_outputs_are_dry_run_capable():
     parent = build_parents(
         [

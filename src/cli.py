@@ -185,8 +185,12 @@ def cmd_validate(args: argparse.Namespace) -> int:
     now = datetime.now(timezone.utc)
     records = storage.load_catalog()
     selected = _tiered_selection(records, now, args.reconcile)
-    if args.limit:
-        selected = selected[: args.limit]
+    # Robots Crawl-Delay: 10 on data.gov.ro means ~10s per probe; cap per run so a
+    # scheduled job cannot exceed its timeout. Remaining endpoints are covered over
+    # subsequent runs (weekly reconciliation catches the rest).
+    cap = config.int_env("MAX_PROBES_PER_RUN", 40)
+    limit = min(args.limit, cap) if args.limit else cap
+    selected = selected[:limit]
     client = PoliteClient(quota=QuotaGuard())
     active_count = sum(1 for r in records if r.get("status") == "active")
     results: list[dict[str, Any]] = []
@@ -195,8 +199,15 @@ def cmd_validate(args: argparse.Namespace) -> int:
         result = health.probe(client, record)
         results.append(result)
         updated.append(health.apply_probe(record, result))
+    # "Mass mutation" means adverse lifecycle transitions, not routine probe fields.
+    mutated = sum(
+        1
+        for before, after in zip(selected, updated)
+        if after.get("status") in {"degraded", "quarantined", "archived"}
+        and before.get("status") not in {"degraded", "quarantined", "archived"}
+    )
     decision = health.check_circuit_breaker(
-        active_count, results, prior_count=len(records), mutated_count=len(selected)
+        active_count, results, prior_count=len(records), mutated_count=mutated
     )
     if decision["tripped"]:
         error(
