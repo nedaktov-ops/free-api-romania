@@ -28,7 +28,8 @@
     },
     "format": {
       "type": "string",
-      "enum": ["json", "xml", "csv", "xlsx", "xls", "rdf", "html", "zip", "other"]
+      "enum": ["json", "xml", "xsd", "csv", "xlsx", "xls", "geojson", "pdf",
+               "rdf", "html", "zip", "other"]
     },
     "protocol": {
       "type": "string",

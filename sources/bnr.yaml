@@ -21,14 +21,20 @@ endpoints:
   - path: /nbrfxrates.xml
     name_ro: Cursurile pieței valutare (XML)
     name_en: Daily foreign exchange rates (XML)
+    description_ro: Cursurile zilnice de schimb publicate de Banca Națională a României.
+    description_en: Daily foreign exchange rates published by the National Bank of Romania.
     resource_type: DYNAMIC_FEED
   - path: /nbrfxrates10days.xml
     name_ro: Cursurile pe 10 zile (XML)
     name_en: Ten-day exchange rates (XML)
+    description_ro: Cursurile de schimb pe ultimele 10 zile, în format XML.
+    description_en: Foreign exchange rates for the last 10 days, in XML format.
     resource_type: DYNAMIC_FEED
   - path: /xsd/nbrfxrates.xsd
     name_ro: Schema XML a cursurilor
     name_en: Exchange-rate XML schema
+    description_ro: Schema XML de validare a fișierelor cu cursuri valutare BNR.
+    description_en: XML schema for validating BNR exchange-rate files.
     resource_type: DYNAMIC_FEED
 license: UNKNOWN
 attribution: "Sursa: Banca Națională a României"

@@ -26,6 +26,33 @@ def translate_sector(sector: str) -> str:
     return SECTOR_EN.get(sector, sector)
 
 
+URL_FORMAT_MAP = {
+    ".json": "json",
+    ".geojson": "geojson",
+    ".xml": "xml",
+    ".xsd": "xsd",
+    ".csv": "csv",
+    ".xlsx": "xlsx",
+    ".xls": "xls",
+    ".pdf": "pdf",
+    ".rdf": "rdf",
+    ".ttl": "rdf",
+    ".html": "html",
+    ".zip": "zip",
+}
+
+
+def infer_format_from_url(url: str, current: str = "other") -> str:
+    """Fall back to the URL extension when source metadata omits/mangles format."""
+    if current and current not in {"other", "", "unknown"}:
+        return current
+    lowered = (url or "").split("?", 1)[0].split("#", 1)[0].lower()
+    for extension, fmt in sorted(URL_FORMAT_MAP.items(), key=lambda kv: -len(kv[0])):
+        if lowered.endswith(extension):
+            return fmt
+    return current or "other"
+
+
 def infer_resource_type(url: str, text: str = "") -> str:
     """Deterministic type inference from URL/metadata (Stage 1, zero keys)."""
     lowered = (url or "").lower()

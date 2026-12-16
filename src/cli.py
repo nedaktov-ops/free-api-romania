@@ -197,15 +197,27 @@ def cmd_validate(args: argparse.Namespace) -> int:
         offset = int(json.loads(cursor_path.read_text(encoding="utf-8"))["offset"])
     except Exception:
         offset = 0
+    # LIVE_API and DYNAMIC_FEED are always probed first; the rotating window only
+    # covers STATIC_DATASET endpoints. This keeps the default UI tab free of
+    # "unknown" health badges.
+    live_first = [
+        e for e in selected if e.get("resource_type") in {"LIVE_API", "DYNAMIC_FEED"}
+    ]
+    static = [
+        e
+        for e in selected
+        if e.get("resource_type") not in {"LIVE_API", "DYNAMIC_FEED"}
+    ]
+    remaining = cap - len(live_first)
     if args.limit:
-        selected = selected[: min(args.limit, cap)]
+        selected = (live_first + static)[: min(args.limit, cap)]
     else:
-        total = len(selected)
-        window = selected[offset : offset + cap]
-        if len(window) < cap and total:
-            window += selected[: cap - len(window)]
+        total = len(static)
+        window = static[offset : offset + remaining] if remaining > 0 else []
+        if len(window) < remaining and total:
+            window += static[: remaining - len(window)]
         next_offset = (offset + len(window)) % total if total else 0
-        selected = window
+        selected = live_first + window
         if not args.dry_run:
             cursor_path.write_text(
                 json.dumps({"offset": next_offset}) + "\n", encoding="utf-8"

@@ -113,6 +113,7 @@
     results:"Rezultate",count:n=>n+" rezultate",empty:"Nicio intrare nu corespunde filtrelor.",
     unclassified:"Instituție neclasificată",unclassifiedEn:"Unclassified institution",
     verified:"Verificat",resources:"Resurse",copy:"Copiază URL",curl:"Copiază cURL",copied:"Copiat!",
+    liveEndpoints:"Endpoint-uri live",liveSeries:"Serii live",
     report:"Raportează link rupt",submit:"+ Propune un API",apiBar:"Meta-API:",
     footer:"Date: data.gov.ro (OGL-ROU 1.0), Open Admin Data (CC BY 4.0)."
   },en:{
@@ -122,6 +123,7 @@
     results:"Results",count:n=>n+" results",empty:"No entries match the filters.",
     unclassified:"Unclassified institution",unclassifiedEn:"Unclassified institution",
     verified:"Verified",resources:"Resources",copy:"Copy URL",curl:"Copy cURL",copied:"Copied!",
+    liveEndpoints:"Live endpoints",liveSeries:"Live series",
     report:"Report broken link",submit:"+ Submit an API",apiBar:"Meta-API:",
     footer:"Sources: data.gov.ro (OGL-ROU 1.0), Open Admin Data (CC BY 4.0)."
   }};
@@ -192,11 +194,17 @@
       setTimeout(()=>{b.textContent=label;b.classList.remove("copied")},1300);
     });return b;
   }
+  function formatOf(r){
+    const ext=(r.canonical_url||"").split("?")[0].split("#")[0].split(".").pop().toLowerCase();
+    const map={json:"JSON",geojson:"GEOJSON",xml:"XML",xsd:"XSD",csv:"CSV",xlsx:"XLSX",xls:"XLS",pdf:"PDF",rdf:"RDF",html:"HTML",zip:"ZIP"};
+    const f=(r.format&&r.format!=="other")?r.format:ext;
+    return map[f]||String(f||"API").toUpperCase();
+  }
   function resourceRow(r,p){
     const row=document.createElement("div");row.className="res";
     const label=(r.title_ro||r.canonical_url||"").split("/").pop().slice(0,64);
     row.append(link(r.canonical_url,label,"url"));
-    row.append(tag((r.format||r.protocol||"api").toUpperCase(),"muted"));
+    row.append(tag(formatOf(r),"muted"));
     if(r.http_method==="POST")row.append(tag("POST","warn"));
     if(r.auth_required==="oauth2_certificate"||r.auth_required==="api_key")row.append(tag("AUTH","warn"));
     if(r.health_status)row.append(tag(r.health_status,r.health_status==="healthy"?"ok":"muted"));
@@ -262,7 +270,12 @@
       if(!res.ok)throw new Error("HTTP "+res.status);
       const d=await res.json();rows=d.endpoints||[];
       const meta=d.meta||{};
-      $("stats").replaceChildren(stat(T[lang].results,meta.listed_parents),stat("Live APIs",meta.live_endpoints),stat("Endpoints",meta.total_endpoints),stat("Updated",(meta.generated_at||"").slice(0,10)));
+      $("stats").replaceChildren(
+        stat(T[lang].results,meta.listed_parents),
+        stat(T[lang].liveSeries,rows.filter(hasLive).length),
+        stat(T[lang].liveEndpoints,meta.live_endpoints),
+        stat("Endpoints",meta.total_endpoints),
+        stat("Updated",(meta.generated_at||"").slice(0,10)));
       const fl=$("footerlinks");fl.replaceChildren();
       [["catalog.json","catalog.json"],["feeds.json","feeds.json"],["search_index.json","search_index.json"]].forEach(([f,l])=>{fl.append(link("data/"+f,l));fl.append(document.createTextNode(" · "))});
       fl.append(link("https://github.com/nedaktov-ops/free-api-romania/issues/new?template=new-api.yml",T[lang].submit));

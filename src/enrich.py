@@ -16,7 +16,12 @@ from jsonschema import Draft202012Validator
 
 from . import config
 from .logging_utils import info, warn
-from .normalize import deterministic_enrichment, infer_resource_type, translate_sector
+from .normalize import (
+    deterministic_enrichment,
+    infer_format_from_url,
+    infer_resource_type,
+    translate_sector,
+)
 
 PROMPT_VERSION = config.env("PROMPT_VERSION", "v4")
 PROMPT_PATH = config.ROOT / "prompts" / f"categorize_{PROMPT_VERSION}.md"
@@ -299,6 +304,9 @@ class Enricher:
         enriched["description_en"] = result.get("summary_en", "")
         enriched["summary_ro"] = result.get("summary", "")
         enriched["summary_en"] = result.get("summary_en", "")
+        enriched["format"] = infer_format_from_url(
+            enriched.get("canonical_url", ""), enriched.get("format", "other")
+        )
         if not enriched.get("resource_type"):
             enriched["resource_type"] = infer_resource_type(
                 enriched.get("canonical_url", ""),

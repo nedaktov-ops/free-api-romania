@@ -10,6 +10,7 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 from . import config
+from .normalize import infer_format_from_url
 
 SCHEMA_VERSION = "1.0.0"
 SCHEMA_PATH = config.ROOT / "schemas" / "api_endpoint.schema.json"
@@ -69,6 +70,7 @@ def new_endpoint(
     docs_url: str | None = None,
 ) -> dict[str, Any]:
     now = utcnow()
+    format = infer_format_from_url(url, format)
     record = {
         "id": make_id(url),
         "canonical_url": url,

@@ -26,6 +26,7 @@ def _declarative_endpoints(
                 title=row.get("name_ro") or row.get("name_en") or source["id"],
                 description=row.get("description_ro", ""),
                 title_en=row.get("name_en", ""),
+                description_en=row.get("description_en", ""),
                 institution_raw=source.get("institution_ro", ""),
                 institution_normalized=source.get("institution_ro", ""),
                 institution_normalized_en=source.get("institution_en", ""),

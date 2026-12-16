@@ -72,6 +72,25 @@ def test_parent_aggregation_groups_children():
     assert set(built[0]["resource_types"]) == {"STATIC_DATASET", "LIVE_API"}
 
 
+def test_format_inferred_from_url_extension():
+    from src.normalize import infer_format_from_url
+
+    assert infer_format_from_url("https://curs.bnr.ro/nbrfxrates10days.xml") == "xml"
+    assert infer_format_from_url("https://curs.bnr.ro/xsd/nbrfxrates.xsd") == "xsd"
+    assert infer_format_from_url("https://x.ro/a.geojson") == "geojson"
+    assert infer_format_from_url("https://x.ro/a.csv", "other") == "csv"
+    assert infer_format_from_url("https://x.ro/a.csv", "json") == "json"  # source wins
+
+
+def test_bnr_seeded_descriptions_present():
+    from src.sources import load_registry, seed_endpoints
+
+    bnr = load_registry()["bnr"]
+    rows = seed_endpoints(bnr)
+    assert len(rows) == 3
+    assert all(r.get("description_ro") and r.get("description_en") for r in rows)
+
+
 def test_date_stamped_packages_collapse_into_one_series():
     from src.parents import series_title
 
