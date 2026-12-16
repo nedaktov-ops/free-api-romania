@@ -3,7 +3,7 @@
     "domain_tags": 0.85,
     "institution": 1.0,
     "resource_type": 1.0,
-    "summary_en": 0.8,
+    "summary_en": 0.65,
     "summary_ro": 0.8
   },
   "checks": {
@@ -16,6 +16,16 @@
     "domain_tags": [
       {
         "expected": [
+          "procurement"
+        ],
+        "got": [
+          "finance",
+          "procurement"
+        ],
+        "title": "Achiziții publice 2026"
+      },
+      {
+        "expected": [
           "finance",
           "administration"
         ],
@@ -26,21 +36,11 @@
       },
       {
         "expected": [
-          "finance",
-          "administration"
-        ],
-        "got": [
-          "finance"
-        ],
-        "title": "Bugetul municipiului"
-      },
-      {
-        "expected": [
           "administration",
           "finance"
         ],
         "got": [
-          "other"
+          "administration"
         ],
         "title": "Date statistice TEMPO"
       }
@@ -50,7 +50,7 @@
     "summary_en": [
       {
         "expected": "Public SEAP information on 2026 procurement.",
-        "got": "Public information from SEAP regarding procurements processed in 2026",
+        "got": "Public information from SEAP regarding procurements processed in 2026.",
         "title": "Achiziții publice 2026"
       },
       {
@@ -64,9 +64,24 @@
         "title": "Regiuni de dezvoltare"
       },
       {
+        "expected": "Data on companies registered with the Trade Register.",
+        "got": "",
+        "title": "Registrul comerțului"
+      },
+      {
         "expected": "Budget execution of Cluj-Napoca municipality.",
-        "got": "Municipal budget and local budget execution.",
+        "got": "Local budgetary execution of the municipality.",
         "title": "Bugetul municipiului"
+      },
+      {
+        "expected": "Public ANCPI geospatial data.",
+        "got": "Public geospatial services.",
+        "title": "Geoportal ANCPI"
+      },
+      {
+        "expected": "List of Romanian cities in JSON format.",
+        "got": "List of cities from Romania.",
+        "title": "Orașe din România"
       }
     ],
     "summary_ro": [
@@ -86,16 +101,16 @@
         "title": "Transport public"
       },
       {
-        "expected": "Execuția bugetară a municipiului Cluj-Napoca.",
-        "got": "Bugetul municipiului și execuția bugetară locală.",
-        "title": "Bugetul municipiului"
+        "expected": "Date geospațiale publice ANCPI.",
+        "got": "Servicii geospațiale publice.",
+        "title": "Geoportal ANCPI"
       }
     ]
   },
-  "model": "gemini-3.5-flash-lite",
+  "model": "openai/gpt-oss-20b",
   "passed": true,
   "prompt_version": "v4",
-  "provider": "gemini",
+  "provider": "groq",
   "thresholds": {
     "domain_tags_summary": 0.85,
     "institution_resource_type": 0.95
