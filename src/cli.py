@@ -189,7 +189,12 @@ def cmd_validate(args: argparse.Namespace) -> int:
     # scheduled job cannot exceed its timeout. Remaining endpoints are covered over
     # subsequent runs (weekly reconciliation catches the rest).
     cap = config.int_env("MAX_PROBES_PER_RUN", 40)
-    limit = min(args.limit, cap) if args.limit else cap
+    if args.limit:
+        limit = min(args.limit, cap)
+    elif args.reconcile:
+        limit = len(selected)  # weekly/full pass: probe everything, no cap
+    else:
+        limit = cap
     selected = selected[:limit]
     client = PoliteClient(quota=QuotaGuard())
     active_count = sum(1 for r in records if r.get("status") == "active")
