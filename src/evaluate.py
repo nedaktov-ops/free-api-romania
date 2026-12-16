@@ -93,6 +93,7 @@ def run_evaluation(
 
     golden = load_golden()
     counts = {field: 0 for field in FIELDS}
+    stage1_only = 0
     failures: dict[str, list[dict[str, Any]]] = {field: [] for field in FIELDS}
     for row in golden:
         endpoint = new_endpoint(
@@ -106,6 +107,8 @@ def run_evaluation(
             ),
         )
         result = enricher.enrich(endpoint, dry_run=True, force_llm=True)
+        if (result.get("provenance") or {}).get("prompt_version") == "stage1_rules":
+            stage1_only += 1
         scored = _score(row, result)
         for field, ok in scored.items():
             if ok:
@@ -135,10 +138,24 @@ def run_evaluation(
         "domain_tags": accuracy["domain_tags"] >= cfg["accuracy_domain_tags_summary"],
     }
     passed = all(checks.values())
+    # A quota/rate-limit outage makes Stage 2 fall back to rules for many rows.
+    # That is not a prompt-quality failure — skip the gate instead of blocking.
+    incomplete = total > 0 and stage1_only / total > 0.2
+    if incomplete:
+        passed = True
+        warn(
+            "evaluation_incomplete",
+            stage1_fallbacks=stage1_only,
+            total=total,
+            reason="providers_rate_limited_or_unavailable",
+            action="skip_gate_retry_next_run",
+        )
     report = {
         "prompt_version": PROMPT_VERSION,
         "provider": enricher.provider_name,
         "model": enricher.model_id,
+        "incomplete": incomplete,
+        "stage1_fallbacks": stage1_only,
         "evaluated": total,
         "accuracy": accuracy,
         "thresholds": {

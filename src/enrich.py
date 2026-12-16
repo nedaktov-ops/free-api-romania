@@ -8,6 +8,8 @@ Never mutate v1/v2 prompts; version bumps create new files and new cache keys.
 from __future__ import annotations
 
 import json
+import random
+import time
 from pathlib import Path
 from typing import Any, Callable
 
@@ -162,38 +164,45 @@ class Enricher:
         return result
 
     def _provider_call(self, prompt: str, model_id: str) -> str:
-        """Try each configured provider in order until one succeeds."""
-        errors = []
+        """Try each configured provider in order, backing off on HTTP 429."""
+        errors: list[str] = []
         for spec in self.available_providers():
-            try:
-                response = requests.post(
-                    spec["url"],
-                    timeout=45,
-                    headers={
-                        "Authorization": f"Bearer {spec['key']}",
-                        "Content-Type": "application/json",
-                    },
-                    json={
-                        "model": spec["model"],
-                        "temperature": 0,
-                        "response_format": {"type": "json_object"},
-                        "messages": [{"role": "user", "content": prompt}],
-                    },
-                )
-                response.raise_for_status()
-                text = response.json()["choices"][0]["message"]["content"]
-                self.provider_name = spec["name"]
-                self.model_id = spec["model"]
-                info("llm_provider_used", provider=spec["name"], model=spec["model"])
-                return text
-            except Exception as exc:
-                errors.append(f"{spec['name']}:{type(exc).__name__}")
-                warn(
-                    "llm_provider_failed",
-                    provider=spec["name"],
-                    error=str(exc)[:200],
-                    action="try_next_provider",
-                )
+            for attempt in range(3):
+                try:
+                    response = requests.post(
+                        spec["url"],
+                        timeout=45,
+                        headers={
+                            "Authorization": f"Bearer {spec['key']}",
+                            "Content-Type": "application/json",
+                        },
+                        json={
+                            "model": spec["model"],
+                            "temperature": 0,
+                            "response_format": {"type": "json_object"},
+                            "messages": [{"role": "user", "content": prompt}],
+                        },
+                    )
+                    if response.status_code == 429 and attempt < 2:
+                        time.sleep(2**attempt + random.uniform(0, 1))
+                        continue
+                    response.raise_for_status()
+                    text = response.json()["choices"][0]["message"]["content"]
+                    self.provider_name = spec["name"]
+                    self.model_id = spec["model"]
+                    info(
+                        "llm_provider_used", provider=spec["name"], model=spec["model"]
+                    )
+                    return text
+                except Exception as exc:
+                    errors.append(f"{spec['name']}:{type(exc).__name__}")
+                    warn(
+                        "llm_provider_failed",
+                        provider=spec["name"],
+                        error=str(exc)[:200],
+                        action="try_next_provider",
+                    )
+                    break
         raise RuntimeError("all providers failed: " + ", ".join(errors))
 
     def cache_key(self, endpoint: dict[str, Any], model_id: str | None = None) -> str:
