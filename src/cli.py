@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from datetime import datetime, timezone
 from typing import Any
@@ -189,13 +190,26 @@ def cmd_validate(args: argparse.Namespace) -> int:
     # scheduled job cannot exceed its timeout. Remaining endpoints are covered over
     # subsequent runs (weekly reconciliation catches the rest).
     cap = config.int_env("MAX_PROBES_PER_RUN", 40)
+    # Rotate a window through the tiered list each run. A full pass would exceed
+    # the job timeout because robots.txt mandates a 10s delay per host.
+    cursor_path = config.DATA_DIR / "probe_cursor.json"
+    try:
+        offset = int(json.loads(cursor_path.read_text(encoding="utf-8"))["offset"])
+    except Exception:
+        offset = 0
     if args.limit:
-        limit = min(args.limit, cap)
-    elif args.reconcile:
-        limit = len(selected)  # weekly/full pass: probe everything, no cap
+        selected = selected[: min(args.limit, cap)]
     else:
-        limit = cap
-    selected = selected[:limit]
+        total = len(selected)
+        window = selected[offset : offset + cap]
+        if len(window) < cap and total:
+            window += selected[: cap - len(window)]
+        next_offset = (offset + len(window)) % total if total else 0
+        selected = window
+        if not args.dry_run:
+            cursor_path.write_text(
+                json.dumps({"offset": next_offset}) + "\n", encoding="utf-8"
+            )
     client = PoliteClient(quota=QuotaGuard())
     active_count = sum(1 for r in records if r.get("status") == "active")
     results: list[dict[str, Any]] = []
