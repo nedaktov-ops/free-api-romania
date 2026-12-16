@@ -1,5 +1,26 @@
 # FREE API ROMANIA — Master Engineering Strategy
 
+## v3 wiring (owner decisions, 2026-12-16)
+
+- **Provider chain:** `GEMINI_API_KEY` → `GROQ_API_KEY` → `OPENROUTER_API_KEY` → legacy
+  `LLM_API_KEY`/`LLM_BASE_URL`. Graceful skip when none are set. Verified endpoints:
+  Gemini `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`,
+  Groq `https://api.groq.com/openai/v1/chat/completions`, OpenRouter
+  `https://openrouter.ai/api/v1/chat/completions`. Live-verified model IDs (2026-12-16):
+  `gemini-3.5-flash-lite` (the suggested `gemini-2.5-flash-lite` is retired for new users)
+  and `openai/gpt-oss-20b` (the suggested `llama-3.3-70b-versatile` is unavailable).
+- **Accuracy gate:** `categorize_v2` failed (institution 0%, resource_type 70%, tags 50%),
+  `categorize_v3` improved institution to 100% but failed tags/resource_type, and
+  `categorize_v4` passes: institution 100%, resource_type 100%, domain_tags ≥85%.
+  Gate runs before auto-publish; failure halts the pipeline with printed failure cases.
+- **Adapters:** BNR enabled as DYNAMIC_FEED (live HTTP 200 on `curs.bnr.ro`), but that host's
+  robots.txt disallows `/`, so probes use the allowed `www.bnr.ro` docs page. ANAF POST VAT
+  endpoint indexed with `auth_required: none` (WAF-rejected from CI IP → docs probe),
+  e-Factura indexed with `auth_required: oauth2_certificate`. INSSE/ANCPI/SEAP and all four
+  municipal portals are catalogued as docs/portal entries with `auth_required` labeled and
+  `probe_mode: docs_or_status`; machine-readable APIs remain `VERIFY`. Timișoara's CKAN
+  `/api/` is disallowed by robots — portal catalogued, API not used.
+
 ## v2 overrides (owner decisions, 2026-12-16)
 
 The 24 architectural overrides are implemented. Key deltas from v1:

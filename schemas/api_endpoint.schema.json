@@ -34,7 +34,8 @@
       "type": "string",
       "enum": ["rest", "ckan", "sparql", "dcat", "feed", "download", "static_json", "unknown"]
     },
-    "auth_required": {"type": ["boolean", "string"], "enum": [true, false, "unknown"]},
+    "auth_required": {"type": ["boolean", "string"],
+      "enum": [true, false, "unknown", "none", "api_key", "oauth2_certificate"]},
     "source_id": {"type": "string"},
     "discovery_method": {
       "type": "string",
@@ -66,6 +67,8 @@
     },
     "title_en": {"type": "string"},
     "description_en": {"type": "string"},
+    "summary_ro": {"type": "string"},
+    "summary_en": {"type": "string"},
     "institution_normalized_en": {"type": "string"},
     "domain_tags": {"type": "array", "items": {"type": "string"}},
     "county": {"type": ["string", "null"]},
@@ -83,8 +86,12 @@
     "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
     "blocked_reason": {"type": ["string", "null"]},
     "probe_mode": {
-      "type": "string", "enum": ["head", "get_range", "not_probed"]
+      "type": "string",
+      "enum": ["head", "get_range", "not_probed", "docs_or_status"]
     },
+    "http_method": {"type": "string", "enum": ["GET", "POST"]},
+    "probe_url": {"type": ["string", "null"]},
+    "docs_url": {"type": ["string", "null"]},
     "provenance": {
       "type": "object",
       "additionalProperties": true,

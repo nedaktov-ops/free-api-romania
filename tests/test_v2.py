@@ -8,8 +8,10 @@ MANDATORY = {"anaf", "bnr", "insse-tempo", "ancpi-eterra", "seap-sicap"}
 def test_declarative_registry_seeds_mandatory_sources():
     registry = sources.load_registry()
     assert MANDATORY <= set(registry)
-    assert registry["bnr"]["verification"] == "VERIFY"
-    assert registry["bnr"]["enabled"] is False
+    assert registry["bnr"]["verification"] == "VERIFIED"
+    assert registry["bnr"]["enabled"] is True
+    assert registry["anaf"]["endpoints"][0]["http_method"] == "POST"
+    assert registry["anaf"]["endpoints"][1]["auth_required"] == "oauth2_certificate"
     assert registry["data.gov.ro"]["enabled"] is True
     assert registry["openadmindata"]["kind"] == "static_json"
 

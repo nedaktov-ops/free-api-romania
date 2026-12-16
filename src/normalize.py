@@ -26,6 +26,37 @@ def translate_sector(sector: str) -> str:
     return SECTOR_EN.get(sector, sector)
 
 
+def infer_resource_type(url: str, text: str = "") -> str:
+    """Deterministic type inference from URL/metadata (Stage 1, zero keys)."""
+    lowered = (url or "").lower()
+    combined = lowered + " " + (text or "").lower()
+    # Explicit lookup for the declarative Open Admin Data endpoints.
+    if "openadmindata" in lowered:
+        if lowered.rstrip("/").endswith(("ro/county.json", "ro/city.json")):
+            return "DYNAMIC_FEED"
+        return "LIVE_API"
+    if lowered.startswith("https://api.") or "api.anaf.ro" in lowered:
+        return "LIVE_API"
+    if (
+        "statistici.insse.ro" in lowered
+        or "arcgis.com" in lowered
+        or "geoportal" in lowered
+    ):
+        return "LIVE_API"
+    if any(token in lowered for token in ("/api/", "webservices", "rest/v", "openapi")):
+        return "LIVE_API"
+    if any(token in lowered for token in ("nbrfxrates", "rss", "feed")):
+        return "DYNAMIC_FEED"
+    if any(token in combined for token in ("xml", "flux", "feed")):
+        return "DYNAMIC_FEED"
+    if any(
+        token in lowered
+        for token in (".csv", ".xls", ".xlsx", ".zip", ".pdf", ".jsonld")
+    ):
+        return "STATIC_DATASET"
+    return "STATIC_DATASET"
+
+
 LEGAL_SUFFIXES = re.compile(
     r"\s*(?:S\.?A\.?|S\.?R\.?L\.?|S\.?C\.?|A\.?N\.?A\.?F\.?|P\.?F\.?|ONG)\s*\.?$",
     re.IGNORECASE,

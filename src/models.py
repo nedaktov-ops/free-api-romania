@@ -63,6 +63,10 @@ def new_endpoint(
     siruta: str | None = None,
     license: str | None = None,
     attribution: str = "",
+    http_method: str = "GET",
+    probe_mode: str = "not_probed",
+    probe_url: str | None = None,
+    docs_url: str | None = None,
 ) -> dict[str, Any]:
     now = utcnow()
     record = {
@@ -101,7 +105,10 @@ def new_endpoint(
         "review_status": "unreviewed",
         "confidence": None,
         "blocked_reason": None,
-        "probe_mode": "not_probed",
+        "probe_mode": probe_mode,
+        "http_method": http_method,
+        "probe_url": probe_url,
+        "docs_url": docs_url,
         "provenance": {
             "raw_record_ref": raw_record_ref,
             "ingest_run_id": ingest_run_id,

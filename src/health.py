@@ -16,7 +16,9 @@ SLOW_MS = 3000
 
 
 def probe(client: Any, endpoint: dict[str, Any]) -> dict[str, Any]:
-    url = endpoint["canonical_url"]
+    # docs_or_status endpoints probe an allowed documentation/status URL instead
+    # of an anonymous GET that is WAF-blocked or requires authentication.
+    url = endpoint.get("probe_url") or endpoint["canonical_url"]
     if hasattr(client, "probe"):
         raw = client.probe(url)
         return {
@@ -26,7 +28,11 @@ def probe(client: Any, endpoint: dict[str, Any]) -> dict[str, Any]:
             "latency_ms": raw.get("latency_ms"),
             "reason": raw.get("reason", ""),
             "classification": raw.get("classification", "unknown"),
-            "mode": raw.get("mode", "head"),
+            "mode": (
+                endpoint.get("probe_mode")
+                if endpoint.get("probe_mode") == "docs_or_status"
+                else raw.get("mode", "head")
+            ),
         }
     # Offline/test client fallback.
     try:

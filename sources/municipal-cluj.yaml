@@ -4,11 +4,22 @@ name_en: Cluj-Napoca City Hall Open Data
 institution_ro: Primăria Municipiului Cluj-Napoca
 institution_en: Cluj-Napoca City Hall
 kind: manual_seed
-enabled: false
+enabled: true
 verification: VERIFY
 verification_note: >-
-  No official machine-readable open-data portal endpoint confirmed on 2026-12-16.
-  Seed is a placeholder for research, not an active connector.
+  www.clujnapoca.ro did not resolve on 2026-12-16; catalogued as an official
+  reference URL only. Probe uses probe_mode: docs_or_status against the official
+  portal. Host reachability VERIFY before treating as healthy.
 base_url: https://www.clujnapoca.ro
+auth_required: unknown
+endpoints:
+  - url: https://www.clujnapoca.ro/
+    name_ro: Portalul Primăriei Cluj-Napoca
+    name_en: Cluj-Napoca City Hall portal
+    resource_type: LIVE_API
+    auth_required: unknown
+    probe_mode: docs_or_status
+    probe_url: https://www.clujnapoca.ro/
+    docs_url: https://www.clujnapoca.ro/
 license: UNKNOWN
-attribution: ""
+attribution: "Sursa: Primăria Cluj-Napoca"

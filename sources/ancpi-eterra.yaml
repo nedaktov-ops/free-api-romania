@@ -1,26 +1,26 @@
 id: ancpi-eterra
-name_ro: Agenția Națională de Cadastru și Publicitate Imobiliară
-name_en: National Agency for Cadastre and Real Estate Advertising
+name_ro: ANCPI — Date geospațiale deschise
+name_en: ANCPI — Open geospatial data
 institution_ro: ANCPI
 institution_en: ANCPI
 kind: arcgis_hub
-enabled: false
+enabled: true
 verification: VERIFY
 verification_note: >-
-  2026-12-16: the ANCPI open-data ArcGIS hub is confirmed live
-  (open-data-ancpi.hub.arcgis.com). eTerra was disrupted by a July 2026 ransomware
-  incident; MyEterra was restored at myeterra.ancpi.ro. Exact public REST/CSW service
-  URLs and robots policy need verification before enabling. Seed is reference-only.
+  ArcGIS open-data hub confirmed live. robots.txt allows /search but sets
+  Crawl-delay: 60 and disallows /sites/, /admin/, /sessions/, /groups/, /people/,
+  /workspace/. Only the allowed /search page is catalogued; exact public REST/CSW
+  service URLs remain VERIFY. eTerra was disrupted by a July 2026 ransomware incident.
 base_url: https://open-data-ancpi.hub.arcgis.com
+auth_required: none
 endpoints:
   - url: https://open-data-ancpi.hub.arcgis.com/search
     name_ro: Date deschise ANCPI
     name_en: ANCPI open data
     resource_type: LIVE_API
-  - url: https://geoportal.ancpi.ro/maps/rest/
-    name_ro: Servicii REST geoportal ANCPI
-    name_en: ANCPI geoportal REST services
-    resource_type: LIVE_API
-    verification: VERIFY
+    auth_required: none
+    probe_mode: docs_or_status
+    probe_url: https://open-data-ancpi.hub.arcgis.com/search
+    docs_url: https://open-data-ancpi.hub.arcgis.com/search
 license: UNKNOWN
-attribution: ""
+attribution: "Sursa: ANCPI"

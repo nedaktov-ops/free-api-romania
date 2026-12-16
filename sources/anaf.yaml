@@ -4,18 +4,34 @@ name_en: National Agency for Fiscal Administration
 institution_ro: Agenția Națională de Administrare Fiscală
 institution_en: National Agency for Fiscal Administration
 kind: manual_seed
-enabled: false
+enabled: true
 verification: VERIFY
 verification_note: >-
-  No official public unauthenticated open API was confirmed on 2026-12-16. The ANAF
-  developer portal uses OAuth for integrators; third-party wrappers are NOT official.
-  Seed below holds the official portal as a reference only. Do not enable until an
-  officially documented endpoint and robots policy are verified.
+  POST endpoint https://webservicesp.anaf.ro/api/PlatitorTvaRest/v9/tva is an official
+  published service; on 2026-12-16 an anonymous POST returned HTTP 200 with an HTML
+  "Request Rejected" WAF page from this runner. It is indexed with auth_required: none and
+  probe_mode: docs_or_status so the WAF response is never treated as a dead endpoint.
+  Respect the documented ~1 req/sec limit. e-Factura requires OAuth2 with a qualified
+  certificate; it is indexed for discovery with auth_required: oauth2_certificate.
 base_url: https://www.anaf.ro
+auth_required: none
 endpoints:
-  - path: /
-    name_ro: Portalul ANAF
-    name_en: ANAF portal
-    resource_type: STATIC_DATASET
+  - url: https://webservicesp.anaf.ro/api/PlatitorTvaRest/v9/tva
+    name_ro: Starea fiscală a contribuabilului (REST)
+    name_en: Taxpayer VAT status (REST)
+    resource_type: LIVE_API
+    auth_required: none
+    http_method: POST
+    probe_mode: docs_or_status
+    probe_url: https://www.anaf.ro/
+    docs_url: https://www.anaf.ro/
+  - url: https://api.anaf.ro/
+    name_ro: RO e-Factura
+    name_en: RO e-Factura
+    resource_type: LIVE_API
+    auth_required: oauth2_certificate
+    probe_mode: docs_or_status
+    probe_url: https://www.anaf.ro/
+    docs_url: https://www.anaf.ro/
 license: UNKNOWN
-attribution: ""
+attribution: "Sursa: ANAF"

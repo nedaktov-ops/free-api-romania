@@ -16,11 +16,46 @@ from jsonschema import Draft202012Validator
 
 from . import config
 from .logging_utils import info, warn
-from .normalize import deterministic_enrichment, translate_sector
+from .normalize import deterministic_enrichment, infer_resource_type, translate_sector
 
-PROMPT_PATH = config.ROOT / "prompts" / "categorize_v2.md"
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = config.env("PROMPT_VERSION", "v4")
+PROMPT_PATH = config.ROOT / "prompts" / f"categorize_{PROMPT_VERSION}.md"
 AUTO_PUBLISH = 0.85
+
+# Priority fallback chain. Endpoints verified against provider docs 2026-12-16:
+# Gemini OpenAI compatibility, Groq OpenAI compatibility, OpenRouter OpenAI SDK.
+# Model defaults are VERIFY — override with the matching *_MODEL_ID secret.
+PROVIDERS: list[dict[str, str]] = [
+    {
+        "name": "gemini",
+        "key_env": "GEMINI_API_KEY",
+        "model_env": "GEMINI_MODEL_ID",
+        "default_model": "gemini-3.5-flash-lite",
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    },
+    {
+        "name": "groq",
+        "key_env": "GROQ_API_KEY",
+        "model_env": "GROQ_MODEL_ID",
+        "default_model": "openai/gpt-oss-20b",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+    },
+    {
+        "name": "openrouter",
+        "key_env": "OPENROUTER_API_KEY",
+        "model_env": "OPENROUTER_MODEL_ID",
+        "default_model": "google/gemini-2.0-flash-001:free",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+    },
+    {
+        "name": "generic",
+        "key_env": "LLM_API_KEY",
+        "model_env": "LLM_MODEL_ID",
+        "default_model": "",
+        "url_env": "LLM_BASE_URL",
+        "url": "",
+    },
+]
 
 LLM_OUTPUT_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -85,35 +120,66 @@ class Enricher:
         self.tax = tax or config.taxonomy()
         self.cache_path = cache_path or config.CACHE_PATH
         self.cache = _load_cache(self.cache_path)
-        self.model_id = config.env("LLM_MODEL_ID", "unconfigured")
+        self.model_id = config.env("GEMINI_MODEL_ID") or config.env(
+            "LLM_MODEL_ID", "unconfigured"
+        )
+        self.provider_name = "unconfigured"
         self._require_key = llm_call is None
         self.llm_call = llm_call or self._provider_call
         self.registry_en = registry_en or {}
 
-    def _provider_call(self, prompt: str, model_id: str) -> str:
-        base_url = config.env("LLM_BASE_URL")
-        key = config.env("LLM_API_KEY")
-        if not base_url or not key:
-            raise RuntimeError("LLM_BASE_URL / LLM_API_KEY not configured")
-        response = requests.post(
-            base_url,
-            timeout=30,
-            headers={
-                "Authorization": f"Bearer {key}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "model": model_id,
-                "temperature": 0,
-                "response_format": {"type": "json_object"},
-                "messages": [{"role": "user", "content": prompt}],
-            },
-        )
-        response.raise_for_status()
-        return response.json()["choices"][0]["message"]["content"]
+    def available_providers(self) -> list[dict[str, str]]:
+        """Providers with a key (and, for generic, a base URL), in priority order."""
+        result = []
+        for spec in PROVIDERS:
+            key = config.env(spec["key_env"])
+            url = config.env(spec.get("url_env", "")) or spec.get("url", "")
+            if not key or not url:
+                continue
+            model = config.env(spec["model_env"]) or spec["default_model"]
+            if not model:
+                continue
+            result.append({**spec, "key": key, "url": url, "model": model})
+        return result
 
-    def cache_key(self, endpoint: dict[str, Any]) -> str:
-        return f"{endpoint.get('content_hash', '')}|{PROMPT_VERSION}|{self.model_id}"
+    def _provider_call(self, prompt: str, model_id: str) -> str:
+        """Try each configured provider in order until one succeeds."""
+        errors = []
+        for spec in self.available_providers():
+            try:
+                response = requests.post(
+                    spec["url"],
+                    timeout=45,
+                    headers={
+                        "Authorization": f"Bearer {spec['key']}",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "model": spec["model"],
+                        "temperature": 0,
+                        "response_format": {"type": "json_object"},
+                        "messages": [{"role": "user", "content": prompt}],
+                    },
+                )
+                response.raise_for_status()
+                text = response.json()["choices"][0]["message"]["content"]
+                self.provider_name = spec["name"]
+                self.model_id = spec["model"]
+                info("llm_provider_used", provider=spec["name"], model=spec["model"])
+                return text
+            except Exception as exc:
+                errors.append(f"{spec['name']}:{type(exc).__name__}")
+                warn(
+                    "llm_provider_failed",
+                    provider=spec["name"],
+                    error=str(exc)[:200],
+                    action="try_next_provider",
+                )
+        raise RuntimeError("all providers failed: " + ", ".join(errors))
+
+    def cache_key(self, endpoint: dict[str, Any], model_id: str | None = None) -> str:
+        model = model_id or self.model_id
+        return f"{endpoint.get('content_hash', '')}|{PROMPT_VERSION}|{model}"
 
     def _render_prompt(self, endpoint: dict[str, Any]) -> str:
         metadata = {
@@ -128,35 +194,57 @@ class Enricher:
         )
 
     def _stage2(self, endpoint: dict[str, Any]) -> dict[str, Any] | None:
-        if self._require_key and not (
-            config.env("LLM_BASE_URL") and config.env("LLM_API_KEY")
-        ):
+        providers = self.available_providers()
+        if self._require_key and not providers:
+            info("stage2_skipped", reason="no_llm_key_configured")
             return None
-        key = self.cache_key(endpoint)
-        if key in self.cache:
-            info("enrich_cache_hit", cache_key=key)
-            return self.cache[key]["result"]
-        try:
-            payload = json.loads(
-                self.llm_call(self._render_prompt(endpoint), self.model_id)
-            )
-        except Exception as exc:
-            warn("enrich_llm_error", error=str(exc), action="stage1_fallback")
-            return None
-        errors = llm_output_errors(payload)
-        if errors:
-            warn("enrich_schema_error", errors=errors, action="stage1_fallback")
-            return None
-        valid = set(self.tax.get("sectors", []))
-        if payload["primary_domain"] not in valid:
-            warn("enrich_unknown_category", category=payload["primary_domain"])
-            return None
-        payload["secondary_domains"] = [
-            s for s in payload["secondary_domains"] if s in valid
-        ]
-        payload["confidence"] = max(0.0, min(1.0, float(payload["confidence"])))
-        self.cache[key] = {"cache_key": key, "result": payload}
-        return payload
+        if not self._require_key:
+            providers = [{"name": "injected", "model": self.model_id}]
+        prompt = self._render_prompt(endpoint)
+        for spec in providers:
+            model = spec["model"]
+            key = self.cache_key(endpoint, model)
+            if key in self.cache:
+                info("enrich_cache_hit", cache_key=key, provider=spec["name"])
+                self.model_id, self.provider_name = model, spec["name"]
+                return self.cache[key]["result"]
+            try:
+                raw = self.llm_call(prompt, model)
+                payload = json.loads(raw)
+            except Exception as exc:
+                warn(
+                    "enrich_llm_error",
+                    provider=spec["name"],
+                    error=str(exc)[:200],
+                    action="try_next_provider",
+                )
+                continue
+            errors = llm_output_errors(payload)
+            if errors:
+                warn(
+                    "enrich_schema_error",
+                    provider=spec["name"],
+                    errors=errors,
+                    action="try_next_provider",
+                )
+                continue
+            valid = set(self.tax.get("sectors", []))
+            if payload["primary_domain"] not in valid:
+                warn("enrich_unknown_category", category=payload["primary_domain"])
+                continue
+            payload["secondary_domains"] = [
+                s for s in payload["secondary_domains"] if s in valid
+            ]
+            payload["confidence"] = max(0.0, min(1.0, float(payload["confidence"])))
+            self.cache[key] = {"cache_key": key, "result": payload}
+            self.model_id, self.provider_name = model, spec["name"]
+            return payload
+        warn(
+            "stage2_unavailable",
+            reason="all_providers_failed_or_unconfigured",
+            action="stage1_fallback",
+        )
+        return None
 
     def enrich(
         self,
@@ -195,6 +283,13 @@ class Enricher:
         )
         enriched["domain_tags"] = enriched["sector_tags"]
         enriched["description_en"] = result.get("summary_en", "")
+        enriched["summary_ro"] = result.get("summary", "")
+        enriched["summary_en"] = result.get("summary_en", "")
+        if not enriched.get("resource_type"):
+            enriched["resource_type"] = infer_resource_type(
+                enriched.get("canonical_url", ""),
+                f"{enriched.get('title', '')} {enriched.get('description', '')}",
+            )
         enriched["confidence"] = round(confidence, 3)
         enriched["review_status"] = "needs_review" if needs_review else "auto_published"
         enriched["provenance"] = dict(enriched.get("provenance", {}))

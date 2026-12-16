@@ -1,22 +1,34 @@
 id: bnr
-name_ro: Banca Națională a României
-name_en: National Bank of Romania
+name_ro: Banca Națională a României — Cursuri valutare
+name_en: National Bank of Romania — Exchange rates
 institution_ro: Banca Națională a României
 institution_en: National Bank of Romania
-kind: manual_seed
-enabled: false
-verification: VERIFY
+kind: static_json
+enabled: true
+verification: VERIFIED
 verification_note: >-
-  VERIFIED CAVEAT 2026-12-16: BNR announced that as of 6 August 2026 the XML files at
-  curs.bnr.ro/files/xml/years/... are no longer available directly at those addresses.
-  Historical URLs remain listed here for provenance only. Replacement access method VERIFY.
-  Do not enable probes against retired URLs.
-base_url: https://www.bnr.ro
+  VERIFIED 2026-12-16 live HTTP 200: https://curs.bnr.ro/nbrfxrates.xml (text/xml),
+  /nbrfxrates10days.xml (text/xml), /xsd/nbrfxrates.xsd. BNR moved XML feeds to the
+  dedicated subdomain on 2026-08-06. CAVEAT: curs.bnr.ro/robots.txt disallows "/" for all
+  user agents, so the pipeline does NOT crawl it. Feeds are catalogued; health probes use
+  the allowed official documentation page on www.bnr.ro (probe_mode: docs_or_status).
+base_url: https://curs.bnr.ro
+probe_mode: docs_or_status
+probe_url: https://www.bnr.ro/24006-exchange-rate-list-in-xml-format
+docs_url: https://www.bnr.ro/24006-exchange-rate-list-in-xml-format
+auth_required: none
 endpoints:
-  - url: https://curs.bnr.ro/files/xml/years/nbrfxrates2026.xml
-    name_ro: Cursuri de schimb XML 2026 (retrage)
-    name_en: XML exchange rates 2026 (retired)
-    resource_type: STATIC_DATASET
-    retired_since: 2026-08-06
+  - path: /nbrfxrates.xml
+    name_ro: Cursurile pieței valutare (XML)
+    name_en: Daily foreign exchange rates (XML)
+    resource_type: DYNAMIC_FEED
+  - path: /nbrfxrates10days.xml
+    name_ro: Cursurile pe 10 zile (XML)
+    name_en: Ten-day exchange rates (XML)
+    resource_type: DYNAMIC_FEED
+  - path: /xsd/nbrfxrates.xsd
+    name_ro: Schema XML a cursurilor
+    name_en: Exchange-rate XML schema
+    resource_type: DYNAMIC_FEED
 license: UNKNOWN
-attribution: ""
+attribution: "Sursa: Banca Națională a României"

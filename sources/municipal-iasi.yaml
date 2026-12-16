@@ -4,11 +4,23 @@ name_en: Iași Open Data Portal
 institution_ro: Primăria Municipiului Iași
 institution_en: Iași City Hall
 kind: html_links
-enabled: false
+enabled: true
 verification: VERIFY
 verification_note: >-
-  Portal confirmed live with a "Documentație API" page; platform type not confirmed.
-  Do not scrape until robots.txt and a machine-readable listing are verified.
+  Portal confirmed live; robots.txt allows "/" (no rate limit declared). A
+  "Documentație API" page exists. No machine-readable listing verified, so the
+  official portal is catalogued with auth_required: unknown and probe_mode:
+  docs_or_status. No HTML scraping is performed.
 base_url: https://iasi.oras.digital
+auth_required: unknown
+endpoints:
+  - url: https://iasi.oras.digital/
+    name_ro: Portalul Open Data Iași
+    name_en: Iași Open Data Portal
+    resource_type: LIVE_API
+    auth_required: unknown
+    probe_mode: docs_or_status
+    probe_url: https://iasi.oras.digital/
+    docs_url: https://iasi.oras.digital/
 license: UNKNOWN
 attribution: "Sursa: Primăria Municipiului Iași"

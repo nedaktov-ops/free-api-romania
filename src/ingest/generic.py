@@ -34,7 +34,15 @@ def _declarative_endpoints(
                 resource_type=row.get(
                     "resource_type", source.get("default_resource_type", "LIVE_API")
                 ),
-                auth_required=False,
+                auth_required=row.get(
+                    "auth_required", source.get("auth_required", False)
+                ),
+                http_method=row.get("http_method", "GET"),
+                probe_mode=row.get(
+                    "probe_mode", source.get("probe_mode", "not_probed")
+                ),
+                probe_url=row.get("probe_url"),
+                docs_url=row.get("docs_url"),
                 source_id=source_id,
                 discovery_method="connector",
                 status="discovered",

@@ -4,11 +4,23 @@ name_en: Bucharest City Hall Open Data
 institution_ro: Primăria Municipiului București
 institution_en: Bucharest City Hall
 kind: manual_seed
-enabled: false
+enabled: true
 verification: VERIFY
 verification_note: >-
-  No official machine-readable open-data portal endpoint confirmed on 2026-12-16.
-  Seed is a placeholder for research, not an active connector.
+  No official machine-readable portal endpoint confirmed on 2026-12-16. Official
+  portal URL is catalogued for discovery with auth_required: unknown and
+  probe_mode: docs_or_status. robots.txt returned HTML (no valid directives) —
+  client falls back to allow, but no crawling is performed.
 base_url: https://www.pmb.ro
+auth_required: unknown
+endpoints:
+  - url: https://www.pmb.ro/
+    name_ro: Portalul Primăriei Capitalei
+    name_en: Bucharest City Hall portal
+    resource_type: LIVE_API
+    auth_required: unknown
+    probe_mode: docs_or_status
+    probe_url: https://www.pmb.ro/
+    docs_url: https://www.pmb.ro/
 license: UNKNOWN
-attribution: ""
+attribution: "Sursa: Primăria Municipiului București"

@@ -1,0 +1,98 @@
+{
+  "accuracy": {
+    "domain_tags": 0.9,
+    "institution": 1.0,
+    "resource_type": 1.0,
+    "summary_en": 0.75,
+    "summary_ro": 0.8
+  },
+  "checks": {
+    "domain_tags": true,
+    "institution": true,
+    "resource_type": true
+  },
+  "evaluated": 20,
+  "failures": {
+    "domain_tags": [
+      {
+        "expected": [
+          "finance",
+          "administration"
+        ],
+        "got": [
+          "finance"
+        ],
+        "title": "Registrul comerțului"
+      },
+      {
+        "expected": [
+          "administration",
+          "finance"
+        ],
+        "got": [
+          "administration"
+        ],
+        "title": "Date statistice TEMPO"
+      }
+    ],
+    "institution": [],
+    "resource_type": [],
+    "summary_en": [
+      {
+        "expected": "Public SEAP information on 2026 procurement.",
+        "got": "Public information from SEAP regarding procurements processed in 2026.",
+        "title": "Achiziții publice 2026"
+      },
+      {
+        "expected": "SIRUTA register of administrative territorial units.",
+        "got": "SIRUTA geographic nomenclatures.",
+        "title": "Unități administrativ-teritoriale SIRUTA"
+      },
+      {
+        "expected": "Romanian development regions in JSON format.",
+        "got": "Development regions of Romania",
+        "title": "Regiuni de dezvoltare"
+      },
+      {
+        "expected": "Budget execution of Cluj-Napoca municipality.",
+        "got": "Local municipal budget execution.",
+        "title": "Bugetul municipiului"
+      },
+      {
+        "expected": "Public ANCPI geospatial data.",
+        "got": "Public geospatial services.",
+        "title": "Geoportal ANCPI"
+      }
+    ],
+    "summary_ro": [
+      {
+        "expected": "Nomenclatorul unităților administrativ-teritoriale SIRUTA.",
+        "got": "Nomenclatoare geografice SIRUTA.",
+        "title": "Unități administrativ-teritoriale SIRUTA"
+      },
+      {
+        "expected": "Cursurile zilnice ale pieței valutare în format XML.",
+        "got": "Cursuri de schimb valutare în format XML.",
+        "title": "Cursuri de schimb"
+      },
+      {
+        "expected": "Serviciu REST pentru verificarea stării fiscale a contribuabililor.",
+        "got": "API REST pentru verificarea contribuabililor TVA",
+        "title": "Starea fiscală a contribuabilului"
+      },
+      {
+        "expected": "Rutele și orarele transportului public.",
+        "got": "Rute și orare de transport public.",
+        "title": "Transport public"
+      }
+    ]
+  },
+  "model": "gemini-3.5-flash-lite",
+  "passed": true,
+  "prompt_version": "v4",
+  "provider": "gemini",
+  "thresholds": {
+    "domain_tags_summary": 0.85,
+    "institution_resource_type": 0.95
+  }
+}

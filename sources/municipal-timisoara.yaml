@@ -3,16 +3,26 @@ name_ro: Primăria Timișoara — Portal Date Deschise
 name_en: Timișoara City Hall Open Data Portal
 institution_ro: Primăria Municipiului Timișoara
 institution_en: Timișoara City Hall
-kind: ckan
-enabled: false
+kind: manual_seed
+enabled: true
 verification: VERIFY
 verification_note: >-
-  CKAN platform confirmed on the live portal page (release 1.0.70, "Alimentat de CKAN",
-  STiDS project). VERIFIED 2026-12-16 at runtime: robots.txt disallows
-  /api/3/action/package_search. Connector disabled; do not bypass robots.txt.
-  Prefer the portal's published DCAT/RDF export if one exists (VERIFY).
+  CKAN platform confirmed on the live portal page (release 1.0.70). VERIFIED 2026-12-16:
+  robots.txt disallows /api/3/action/package_search — the CKAN API connector is NOT used.
+  The official portal URL is catalogued instead with probe_mode: docs_or_status, so it is
+  discoverable without bypassing robots. An official DCAT/RDF export is VERIFY.
 base_url: https://data.primariatm.ro
 api_path: /api/3/action/package_search
+auth_required: unknown
+endpoints:
+  - url: https://data.primariatm.ro/
+    name_ro: Portalul de date deschise Timișoara
+    name_en: Timișoara Open Data Portal
+    resource_type: LIVE_API
+    auth_required: unknown
+    probe_mode: docs_or_status
+    probe_url: https://data.primariatm.ro/
+    docs_url: https://data.primariatm.ro/
 license: UNKNOWN
 attribution: "Sursa: Primăria Timișoara, portal date deschise"
 default_resource_type: STATIC_DATASET

@@ -7,7 +7,17 @@ import sys
 from datetime import datetime, timezone
 from typing import Any
 
-from . import backup, config, health, models, parents, publish, sources, storage
+from . import (
+    backup,
+    config,
+    evaluate,
+    health,
+    models,
+    parents,
+    publish,
+    sources,
+    storage,
+)
 from .enrich import Enricher
 from .guards import QuotaGuard
 from .http_client import PoliteClient
@@ -78,6 +88,33 @@ def cmd_ingest(args: argparse.Namespace) -> int:
     merged = storage.merge_into(storage.load_catalog(), incoming)
     result = storage.write_catalog(merged, dry_run=args.dry_run)
     info("ingest_complete", run_id=run_id, candidates=len(incoming), **result)
+    return 0
+
+
+def cmd_evaluate(args: argparse.Namespace) -> int:
+    report = evaluate.run_evaluation(dry_run=args.dry_run)
+    if report.get("skipped"):
+        return 0
+    for field in (
+        "institution",
+        "resource_type",
+        "domain_tags",
+        "summary_ro",
+        "summary_en",
+    ):
+        print(f"{field}: {report['accuracy'][field]:.1%}")
+    for field, cases in report["failures"].items():
+        for case in cases[:3]:
+            print(
+                f"FAIL {field}: {case['title']} | expected={case['expected']!r} got={case['got']!r}"
+            )
+    if not report["passed"]:
+        error(
+            "accuracy_gate_blocked_publish",
+            failed=[f for f, ok in report["checks"].items() if not ok],
+            action="iterate_to_v3",
+        )
+        return 4
     return 0
 
 
@@ -194,7 +231,7 @@ def cmd_pipeline(args: argparse.Namespace) -> int:
         reconcile=args.reconcile,
         dry_run=args.dry_run,
     )
-    for command in (cmd_ingest, cmd_enrich, cmd_validate, cmd_publish):
+    for command in (cmd_ingest, cmd_evaluate, cmd_enrich, cmd_validate, cmd_publish):
         rc = command(args)
         if rc != 0:
             error("pipeline_halted", command=command.__name__, exit_code=rc)
@@ -245,6 +282,7 @@ def build_parser() -> argparse.ArgumentParser:
     for name, fn, help_text in [
         ("doctor", cmd_doctor, "read-only environment check"),
         ("ingest", cmd_ingest, "ingest all enabled declarative sources"),
+        ("evaluate", cmd_evaluate, "golden-set accuracy gate before publishing"),
         ("enrich", cmd_enrich, "two-stage hybrid enrichment"),
         ("validate", cmd_validate, "tiered health probes + circuit breaker"),
         ("publish", cmd_publish, "build catalog.json / feeds.json / search_index.json"),

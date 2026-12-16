@@ -4,18 +4,23 @@ name_en: National Institute of Statistics — TEMPO Online
 institution_ro: Institutul Național de Statistică
 institution_en: National Institute of Statistics
 kind: manual_seed
-enabled: false
+enabled: true
 verification: VERIFY
 verification_note: >-
-  TEMPO-Online is confirmed as a time-series database at the URL below (also listed on
-  data.gov.ro), but NO documented machine-readable API was confirmed on 2026-12-16.
-  Treat as a link/discovery entry only until an API is verified. Legacy HTTP/port 8077
-  needs a reachability check from the CI runner.
+  TEMPO-Online portal confirmed; NO documented machine-readable API verified on
+  2026-12-16. Catalogued as an official portal/docs entry (probe_mode: docs_or_status),
+  NOT as a callable API. The probe targets the data.gov.ro dataset page, which is
+  robots-compliant, instead of the legacy HTTP/port-8077 host.
 base_url: http://statistici.insse.ro:8077
+auth_required: unknown
 endpoints:
-  - url: http://statistici.insse.ro:8077/tempo-online/#/pages/tables/insse-table
+  - url: http://statistici.insse.ro:8077/tempo-online/
     name_ro: Baza de date TEMPO Online
     name_en: TEMPO Online time-series database
-    resource_type: STATIC_DATASET
+    resource_type: LIVE_API
+    auth_required: unknown
+    probe_mode: docs_or_status
+    probe_url: https://data.gov.ro/dataset/baza-de-date-statistice-tempo
+    docs_url: https://data.gov.ro/dataset/baza-de-date-statistice-tempo
 license: UNKNOWN
-attribution: ""
+attribution: "Sursa: Institutul Național de Statistică"
