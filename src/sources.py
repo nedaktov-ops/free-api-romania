@@ -72,5 +72,7 @@ def seed_endpoints(source: dict[str, Any]) -> list[dict[str, Any]]:
         row.setdefault("institution_en", source.get("institution_en", ""))
         row.setdefault("license", source.get("license"))
         row.setdefault("attribution", source.get("attribution", ""))
+        for key in ("probe_mode", "probe_url", "docs_url", "auth_required"):
+            row.setdefault(key, source.get(key))
         results.append(row)
     return results

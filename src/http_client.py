@@ -167,7 +167,8 @@ class PoliteClient:
                 "skip": True,
             }
 
-        if code in (405, 501):
+        # Some portals (e.g. bnr.ro docs pages) answer 404 to HEAD but 200 to GET.
+        if code in (404, 405, 501):
             mode = "get_range"
             self.quota.allow(1)
             self._pace(url)

@@ -85,6 +85,18 @@ def build_parents(
                 county=first.get("county"),
                 siruta=first.get("siruta"),
             )
+        # Refresh descriptive fields from the newest child data (older parents may
+        # have been created before descriptions existed).
+        if not base.get("title_ro"):
+            base["title_ro"] = series_title(first.get("title", "")) or first.get(
+                "title", "Untitled"
+            )
+        if not base.get("title_en") and first.get("title_en"):
+            base["title_en"] = first["title_en"]
+        if not base.get("description_ro") and first.get("description"):
+            base["description_ro"] = first["description"]
+        if not base.get("description_en") and first.get("description_en"):
+            base["description_en"] = first["description_en"]
         base["child_count"] = len(children)
         base["domain_tags"] = sorted(
             {
