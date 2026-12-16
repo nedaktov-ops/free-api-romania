@@ -1,5 +1,36 @@
 # FREE API ROMANIA — Master Engineering Strategy
 
+## v2 overrides (owner decisions, 2026-12-16)
+
+The 24 architectural overrides are implemented. Key deltas from v1:
+
+- **Catalog model:** parent Dataset/Service → child Resources/Endpoints (1:many). Search at
+  parent level. `resource_type` = `LIVE_API | DYNAMIC_FEED | STATIC_DATASET`; default views
+  are live APIs and feeds.
+- **Sources:** declarative `sources/*.yaml` registry (11 seeded, 2 enabled). Mandatory
+  adapters ANAF, BNR, INSSE TEMPO, ANCPI/eTerra, SEAP/SICAP are seeded with
+  `enabled: false`, `verification: VERIFY` — no unconfirmed endpoint is asserted as fact.
+  VERIFIED caveats: BNR retired direct XML rates 2026-08-06; Timișoara CKAN robots.txt
+  disallows `/api/`; eTerra was disrupted by a July 2026 ransomware incident; ANAF/INSSE/
+  SEAP have no confirmed unauthenticated official API.
+- **Freshness:** tiered polling (LIVE_API daily, unhealthy/changed 12–24h, STATIC_DATASET
+  weekly), HEAD → GET `Range: bytes=0-1024` fallback, 403/429/timeout classified
+  `geo_or_waf_blocked` (never a failure), p95 latency + `slow` badge >3s, faster ranked higher.
+- **Lifecycle:** degrade after 3 failures, quarantine after 7 days, archive after 45 days,
+  never hard-delete.
+- **AI:** two-stage funnel (deterministic/CKAN mapping first, LLM only for ambiguous records
+  with a key). Auto-publish ≥0.85; below that or unknown institution → `needs_review` + audit
+  log. Targets: ≥95% institution/resource_type, ≥85% domain tags/summaries.
+- **Output:** bilingual RO+EN fields; first-class facets format/auth/resource_type/health;
+  county/SIRUTA normalized in schema (no map in v1); static `catalog.json`, `feeds.json`,
+  `search_index.json` on every run; `last_verified` shown.
+- **Operations:** 03:17 UTC; daily incremental (`--max-pages 1`) + Sunday full reconciliation;
+  7 daily + 4 weekly gzip snapshots + git-diffable exports; circuit breaker halts writes at
+  >10% mutation; solo approval; issue templates for broken links and new sources.
+- **DCAT paging:** full crawl = 53 pages × `Crawl-Delay: 10` ≈ 9 minutes (inside the 30-min
+  job); daily incremental reads only page 1.
+
+
 > Saved from the architecture response on 2026-12-16. This is the source of truth
 > for the build. Facts are tagged `[VERIFIED]`, `[ASSUMPTION]`, or `[VERIFY]`.
 > Never present a tagged-unknown as a verified fact.

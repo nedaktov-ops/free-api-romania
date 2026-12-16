@@ -180,6 +180,18 @@ def restore(
     return {"restored": restored, "dry_run": dry_run}
 
 
+def compress(backup_dir: Path) -> str:
+    """Compress a verified snapshot into a portable .tar.gz archive."""
+    backup_dir = Path(backup_dir)
+    archive = backup_dir.with_suffix(".tar.gz")
+    import tarfile
+
+    with tarfile.open(archive, "w:gz") as tar:
+        tar.add(backup_dir, arcname=backup_dir.name)
+    info("backup_compressed", path=str(archive))
+    return str(archive)
+
+
 def prune(
     *,
     repo_root: Path | None = None,

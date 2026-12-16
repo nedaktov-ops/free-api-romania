@@ -1,0 +1,33 @@
+id: openadmindata
+name_ro: Date administrative deschise
+name_en: Open Admin Data
+institution_ro: Open Admin Data
+institution_en: Open Admin Data
+kind: static_json
+enabled: true
+verification: VERIFIED
+verification_note: >-
+  2026-12-16. Raw JSON API is used directly; NO HTML scraping. Data CC BY 4.0, code MIT.
+  GitHub source: github.com/open-admin-data/romania-administrative-divisions
+  Coverage: 8 regions, 42 counties, 204 cities. "No authentication, no rate limits" per provider.
+base_url: https://api.openadmindata.org
+endpoints:
+  - path: /api/v1/countries/ro.json
+    name_ro: Toate diviziunile administrative ale României
+    name_en: All Romanian administrative divisions
+    resource_type: LIVE_API
+  - path: /api/v1/ro/region.json
+    name_ro: Regiuni de dezvoltare
+    name_en: Development regions
+    resource_type: LIVE_API
+  - path: /api/v1/ro/county.json
+    name_ro: Județe
+    name_en: Counties
+    resource_type: DYNAMIC_FEED
+  - path: /api/v1/ro/city.json
+    name_ro: Orașe
+    name_en: Cities
+    resource_type: DYNAMIC_FEED
+license: CC-BY-4.0
+attribution: "Sursa: Open Admin Data, CC BY 4.0"
+role: [catalog_entries, geography_lookup]

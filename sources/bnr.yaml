@@ -1,0 +1,22 @@
+id: bnr
+name_ro: Banca Națională a României
+name_en: National Bank of Romania
+institution_ro: Banca Națională a României
+institution_en: National Bank of Romania
+kind: manual_seed
+enabled: false
+verification: VERIFY
+verification_note: >-
+  VERIFIED CAVEAT 2026-12-16: BNR announced that as of 6 August 2026 the XML files at
+  curs.bnr.ro/files/xml/years/... are no longer available directly at those addresses.
+  Historical URLs remain listed here for provenance only. Replacement access method VERIFY.
+  Do not enable probes against retired URLs.
+base_url: https://www.bnr.ro
+endpoints:
+  - url: https://curs.bnr.ro/files/xml/years/nbrfxrates2026.xml
+    name_ro: Cursuri de schimb XML 2026 (retrage)
+    name_en: XML exchange rates 2026 (retired)
+    resource_type: STATIC_DATASET
+    retired_since: 2026-08-06
+license: UNKNOWN
+attribution: ""

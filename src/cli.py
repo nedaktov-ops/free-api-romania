@@ -1,4 +1,4 @@
-"""CLI entry point for the FREE API ROMANIA pipeline."""
+"""CLI entry point — declarative sources, parent/child model, hybrid enrichment."""
 
 from __future__ import annotations
 
@@ -7,11 +7,11 @@ import sys
 from datetime import datetime, timezone
 from typing import Any
 
-from . import backup, config, health, models, publish, storage
+from . import backup, config, health, models, parents, publish, sources, storage
 from .enrich import Enricher
 from .guards import QuotaGuard
 from .http_client import PoliteClient
-from .ingest import datagovro_dcat, openadmindata
+from .ingest import generic
 from .logging_utils import error, info, warn
 
 
@@ -23,24 +23,32 @@ def _writable(mode: str) -> None:
     config.require_writable(mode)
 
 
-def cmd_doctor(_args: argparse.Namespace) -> int:
-    checks = {
-        "python": sys.version.split()[0],
-        "catalog_path": str(config.CATALOG_PATH),
-        "sources": sorted(config.sources()),
-        "schema_version": models.SCHEMA_VERSION,
-        "pipeline_mode": config.pipeline_mode(),
-        "llm_configured": bool(
-            config.env("LLM_BASE_URL") and config.env("LLM_API_KEY")
-        ),
-    }
-    info("doctor", **checks)
+def _snapshot(stage: str, dry_run: bool) -> None:
+    if not dry_run:
+        result = backup.snapshot(stage)
+        backup.compress(result["path"])
+
+
+def cmd_doctor(_: argparse.Namespace) -> int:
+    registry = sources.load_registry()
+    info(
+        "doctor",
+        python=sys.version.split()[0],
+        sources=len(registry),
+        enabled=sum(1 for s in registry.values() if s["enabled"]),
+        schema_version=config.SCHEMA_VERSION_V2,
+        pipeline_mode=config.pipeline_mode(),
+        llm_configured=bool(config.env("LLM_BASE_URL") and config.env("LLM_API_KEY")),
+    )
     return 0
 
 
 def cmd_backup(args: argparse.Namespace) -> int:
     result = backup.snapshot(args.stage, dry_run=args.dry_run)
-    print(result["path"])
+    if not args.dry_run:
+        print(f"{result['path']} -> {backup.compress(result['path'])}")
+    else:
+        print(result["path"])
     return 0
 
 
@@ -55,39 +63,35 @@ def cmd_restore(args: argparse.Namespace) -> int:
 def cmd_ingest(args: argparse.Namespace) -> int:
     run_id = _run_id()
     client = PoliteClient(quota=QuotaGuard())
-    incoming: list[dict[str, Any]] = []
-    if args.source in ("all", "data.gov.ro"):
-        # robots.txt disallows /api/ for all user agents — use DCAT catalog instead.
-        nodes = datagovro_dcat.fetch_pages(client, limit=args.limit)
-        incoming += datagovro_dcat.to_endpoints(nodes, run_id)
-        info(
-            "ingest_source",
-            source="data.gov.ro",
-            dcat_nodes=len(nodes),
-            endpoints=len(incoming),
-        )
-    if args.source in ("all", "openadmindata"):
-        incoming += openadmindata.to_endpoints(client, run_id)
-        info("ingest_source", source="openadmindata", endpoints=len(incoming))
+    incoming = generic.ingest_all(
+        client,
+        run_id=run_id,
+        limit=args.limit,
+        source_filter=args.source,
+        max_pages=args.max_pages,
+    )
     invalid = [e["id"] for e in incoming if not models.is_valid(e)]
     if invalid:
         warn("ingest_invalid_records", count=len(invalid), action="rejected")
         incoming = [e for e in incoming if e["id"] not in set(invalid)]
-    if not args.dry_run:
-        _writable(args.mode)
-        backup.snapshot("pre-ingest")
-    existing = storage.load_catalog()
-    merged = storage.merge_into(existing, incoming)
+    _snapshot("pre-ingest", args.dry_run)
+    merged = storage.merge_into(storage.load_catalog(), incoming)
     result = storage.write_catalog(merged, dry_run=args.dry_run)
     info("ingest_complete", run_id=run_id, candidates=len(incoming), **result)
     return 0
 
 
 def cmd_enrich(args: argparse.Namespace) -> int:
+    registry = sources.load_registry()
+    en_names = {
+        s.get("institution_ro", ""): s.get("institution_en", "")
+        for s in registry.values()
+        if s.get("institution_en")
+    }
     records = storage.load_catalog()
     if args.limit:
         records = records[: args.limit]
-    enricher = Enricher()
+    enricher = Enricher(registry_en=en_names)
     enriched = [
         enricher.enrich(r, dry_run=args.dry_run, force_llm=args.force_llm)
         for r in records
@@ -96,30 +100,67 @@ def cmd_enrich(args: argparse.Namespace) -> int:
     if invalid:
         error("enrich_invalid_records", ids=invalid[:5])
         return 2
-    if not args.dry_run:
-        _writable(args.mode)
-        backup.snapshot("pre-enrich")
-        storage.write_catalog(storage.merge_into(storage.load_catalog(), enriched))
-        enricher.flush_cache()
-    info("enrich_complete", count=len(enriched), dry_run=args.dry_run)
+    _snapshot("pre-enrich", args.dry_run)
+    storage.write_catalog(
+        storage.merge_into(storage.load_catalog(), enriched, preserve_lifecycle=False),
+        dry_run=args.dry_run,
+    )
+    enricher.flush_cache(dry_run=args.dry_run)
+    info(
+        "enrich_complete",
+        count=len(enriched),
+        needs_review=sum(
+            1 for r in enriched if r.get("review_status") == "needs_review"
+        ),
+        dry_run=args.dry_run,
+    )
     return 0
 
 
+def _tiered_selection(
+    endpoints: list[dict[str, Any]], now: datetime, full: bool
+) -> list[dict[str, Any]]:
+    """LIVE_API daily; unhealthy/changed every 12-24h; STATIC_DATASET weekly."""
+    selected: list[dict[str, Any]] = []
+    for ep in endpoints:
+        if ep.get("status") in {"archived", "quarantined"}:
+            continue
+        rtype = ep.get("resource_type", "STATIC_DATASET")
+        unhealthy = ep.get("health_status") not in {"healthy", "slow", None, "unknown"}
+        last = ep.get("last_verified")
+        age_h = (
+            (now - datetime.fromisoformat(last.replace("Z", "+00:00"))).total_seconds()
+            / 3600
+            if last
+            else 10**6
+        )
+        if (
+            full
+            or rtype == "LIVE_API"
+            or unhealthy
+            or age_h >= (168 if rtype == "STATIC_DATASET" else 12)
+        ):
+            selected.append(ep)
+    return selected
+
+
 def cmd_validate(args: argparse.Namespace) -> int:
+    now = datetime.now(timezone.utc)
     records = storage.load_catalog()
+    selected = _tiered_selection(records, now, args.reconcile)
     if args.limit:
-        records = records[: args.limit]
+        selected = selected[: args.limit]
     client = PoliteClient(quota=QuotaGuard())
-    active_count = sum(1 for r in records if r["status"] == "active")
+    active_count = sum(1 for r in records if r.get("status") == "active")
     results: list[dict[str, Any]] = []
     updated: list[dict[str, Any]] = []
-    for record in records:
-        if record["status"] in {"archived"}:
-            continue
+    for record in selected:
         result = health.probe(client, record)
         results.append(result)
         updated.append(health.apply_probe(record, result))
-    decision = health.check_circuit_breaker(active_count, results)
+    decision = health.check_circuit_breaker(
+        active_count, results, prior_count=len(records), mutated_count=len(selected)
+    )
     if decision["tripped"]:
         error(
             "validate_aborted",
@@ -127,14 +168,11 @@ def cmd_validate(args: argparse.Namespace) -> int:
             action="snapshot_restore_required",
         )
         return 3
-    if not args.dry_run:
-        _writable(args.mode)
-        backup.snapshot("pre-validate")
-        storage.write_catalog(
-            storage.merge_into(
-                storage.load_catalog(), updated, preserve_lifecycle=False
-            )
-        )
+    _snapshot("pre-validate", args.dry_run)
+    storage.write_catalog(
+        storage.merge_into(storage.load_catalog(), updated, preserve_lifecycle=False),
+        dry_run=args.dry_run,
+    )
     info("validate_complete", probed=len(results), **decision)
     return 0
 
@@ -142,74 +180,81 @@ def cmd_validate(args: argparse.Namespace) -> int:
 def cmd_publish(args: argparse.Namespace) -> int:
     if not args.dry_run:
         _writable(args.mode)
-    publish.build_index(storage.load_catalog(), dry_run=args.dry_run)
+    endpoints = storage.load_catalog()
+    built = parents.build_parents(endpoints, storage.load_catalog(config.PARENTS_PATH))
+    storage.write_catalog(built, dry_run=args.dry_run, path=config.PARENTS_PATH)
+    publish.build_outputs(built, endpoints, dry_run=args.dry_run)
     return 0
 
 
 def cmd_pipeline(args: argparse.Namespace) -> int:
-    info("pipeline_start", run_id=_run_id(), dry_run=args.dry_run)
+    info(
+        "pipeline_start",
+        run_id=_run_id(),
+        reconcile=args.reconcile,
+        dry_run=args.dry_run,
+    )
     for command in (cmd_ingest, cmd_enrich, cmd_validate, cmd_publish):
         rc = command(args)
         if rc != 0:
             error("pipeline_halted", command=command.__name__, exit_code=rc)
             return rc
-    if not args.dry_run:
-        backup.snapshot("post-pipeline")
+    _snapshot("post-pipeline", args.dry_run)
+    backup.prune(dry_run=args.dry_run)
     info("pipeline_complete")
     return 0
 
 
+COMMON = dict(
+    dry_run=dict(action="store_true", help="no writes, no backups"),
+    limit=dict(type=int, default=None, help="cap records processed"),
+    source=dict(
+        default="all",
+        choices=[
+            "all",
+            "data.gov.ro",
+            "openadmindata",
+            "anaf",
+            "bnr",
+            "insse-tempo",
+            "ancpi-eterra",
+            "seap-sicap",
+            "municipal-timisoara",
+            "municipal-iasi",
+            "municipal-bucuresti",
+            "municipal-cluj",
+        ],
+    ),
+    mode=dict(default="run", choices=["run", "paused"]),
+    force_llm=dict(action="store_true"),
+    reconcile=dict(action="store_true", help="full weekly reconciliation"),
+    max_pages=dict(type=int, default=None, help="cap DCAT pages (daily incremental)"),
+)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="free-api-romania", description=__doc__)
-    parser.add_argument("--dry-run", action="store_true", help="no writes, no backups")
-    parser.add_argument("--limit", type=int, default=None, help="cap records processed")
-    parser.add_argument(
-        "--source", default="all", choices=["all", "data.gov.ro", "openadmindata"]
-    )
-    parser.add_argument("--mode", default="run", choices=["run", "paused"])
-    parser.add_argument("--force-llm", action="store_true")
-
-    # Shared flags are also accepted AFTER the subcommand. SUPPRESS prevents a
-    # subparser default from clobbering a value given before the subcommand.
+    for name, kwargs in COMMON.items():
+        parser.add_argument("--" + name.replace("_", "-"), **kwargs)
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS)
-    common.add_argument("--limit", type=int, default=argparse.SUPPRESS)
-    common.add_argument(
-        "--source",
-        choices=["all", "data.gov.ro", "openadmindata"],
-        default=argparse.SUPPRESS,
-    )
-    common.add_argument("--mode", choices=["run", "paused"], default=argparse.SUPPRESS)
-    common.add_argument("--force-llm", action="store_true", default=argparse.SUPPRESS)
-
+    for name, kwargs in COMMON.items():
+        kwargs = dict(kwargs)
+        kwargs["default"] = argparse.SUPPRESS
+        common.add_argument("--" + name.replace("_", "-"), **kwargs)
     sub = parser.add_subparsers(dest="command", required=True)
-
-    sub.add_parser(
-        "doctor", parents=[common], help="read-only environment check"
-    ).set_defaults(fn=cmd_doctor)
-    sub.add_parser("ingest", parents=[common], help="ingest connectors").set_defaults(
-        fn=cmd_ingest
-    )
-    sub.add_parser(
-        "enrich", parents=[common], help="normalize/categorize records"
-    ).set_defaults(fn=cmd_enrich)
-    sub.add_parser(
-        "validate", parents=[common], help="health probes + circuit breaker"
-    ).set_defaults(fn=cmd_validate)
-    sub.add_parser(
-        "publish", parents=[common], help="build static search index"
-    ).set_defaults(fn=cmd_publish)
-    sub.add_parser("pipeline", parents=[common], help="full cycle").set_defaults(
-        fn=cmd_pipeline
-    )
-
-    bp = sub.add_parser(
-        "backup", parents=[common], help="snapshot catalog/config/prompts"
-    )
+    for name, fn, help_text in [
+        ("doctor", cmd_doctor, "read-only environment check"),
+        ("ingest", cmd_ingest, "ingest all enabled declarative sources"),
+        ("enrich", cmd_enrich, "two-stage hybrid enrichment"),
+        ("validate", cmd_validate, "tiered health probes + circuit breaker"),
+        ("publish", cmd_publish, "build catalog.json / feeds.json / search_index.json"),
+        ("pipeline", cmd_pipeline, "full cycle"),
+    ]:
+        sub.add_parser(name, parents=[common], help=help_text).set_defaults(fn=fn)
+    bp = sub.add_parser("backup", parents=[common], help="snapshot + gzip")
     bp.add_argument("stage", nargs="?", default="manual")
     bp.set_defaults(fn=cmd_backup)
-
-    rp = sub.add_parser("restore", parents=[common], help="restore a verified snapshot")
+    rp = sub.add_parser("restore", parents=[common], help="restore verified snapshot")
     rp.add_argument("--from", dest="from_dir", required=True)
     rp.add_argument("--no-verify", action="store_true")
     rp.set_defaults(fn=cmd_restore)

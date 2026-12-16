@@ -1,0 +1,100 @@
+"""Parent Dataset/Service aggregation: one searchable parent, many child endpoints."""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from . import config
+from .models import content_hash, make_parent_id, new_parent, utcnow
+from .storage import dedupe
+
+
+def parent_key(endpoint: dict[str, Any]) -> str:
+    explicit = endpoint.get("parent_id")
+    if explicit:
+        return str(explicit)
+    title = re.sub(r"\s+", " ", (endpoint.get("title") or "").strip()).lower()
+    title = re.sub(r"\s+—\s+.*$", "", title)
+    institution = (endpoint.get("institution_normalized") or "").lower()
+    source = endpoint.get("source_id", "")
+    return f"derived:{source}:{institution}:{title[:80]}"
+
+
+def build_parents(
+    endpoints: list[dict[str, Any]], existing: list[dict[str, Any]] | None = None
+) -> list[dict[str, Any]]:
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for endpoint in endpoints:
+        groups.setdefault(parent_key(endpoint), []).append(endpoint)
+
+    previous = {p["id"]: p for p in (existing or [])}
+    parents: dict[str, dict[str, Any]] = {}
+    for key, children in groups.items():
+        first = children[0]
+        pid = key if re.fullmatch(r"ds_[0-9a-f]{16}", key) else make_parent_id(key)
+        base = dict(previous.get(pid, {}))
+        if not base:
+            base = new_parent(
+                title_ro=first.get("title", "Untitled"),
+                title_en=first.get("title_en", ""),
+                description_ro=first.get("description", ""),
+                description_en=first.get("description_en", ""),
+                institution_ro=first.get("institution_normalized", ""),
+                institution_en=first.get("institution_normalized_en", ""),
+                source_id=first.get("source_id", ""),
+                domain_tags=sorted(
+                    {
+                        t
+                        for c in children
+                        for t in (c.get("domain_tags") or c.get("sector_tags") or [])
+                    }
+                ),
+                resource_types=sorted(
+                    {c.get("resource_type", "STATIC_DATASET") for c in children}
+                ),
+                license=next(
+                    (c.get("license") for c in children if c.get("license")), None
+                ),
+                attribution=next(
+                    (c.get("attribution") for c in children if c.get("attribution")), ""
+                ),
+                county=first.get("county"),
+                siruta=first.get("siruta"),
+            )
+        base["child_count"] = len(children)
+        base["domain_tags"] = sorted(
+            {
+                t
+                for c in children
+                for t in (c.get("domain_tags") or c.get("sector_tags") or [])
+            }
+        )
+        base["resource_types"] = sorted(
+            {c.get("resource_type", "STATIC_DATASET") for c in children}
+        )
+        statuses = {c.get("status") for c in children}
+        base["status"] = (
+            "active"
+            if "active" in statuses
+            else "degraded"
+            if "degraded" in statuses
+            else "needs_review"
+            if any(c.get("review_status") == "needs_review" for c in children)
+            else "discovered"
+        )
+        verified = [c["last_verified"] for c in children if c.get("last_verified")]
+        base["last_verified"] = max(verified) if verified else None
+        base["last_seen"] = utcnow()
+        reviews = [c.get("review_status") for c in children]
+        base["review_status"] = (
+            "needs_review" if "needs_review" in reviews else "auto_published"
+        )
+        confidences = [
+            c["confidence"] for c in children if c.get("confidence") is not None
+        ]
+        base["confidence"] = round(min(confidences), 3) if confidences else None
+        base["id"] = pid
+        base["content_hash"] = content_hash(base)
+        parents[pid] = base
+    return dedupe(list(parents.values()))

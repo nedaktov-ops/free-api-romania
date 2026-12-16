@@ -1,0 +1,39 @@
+name: Suggest a new API or dataset
+description: Propose a Romanian public-sector API or open-data endpoint.
+title: "New source: "
+labels: ["new-source"]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: URL
+      description: Direct machine-readable endpoint or catalog page
+    validations:
+      required: true
+  - type: input
+    id: institution
+    attributes:
+      label: Institution
+      description: Official Romanian name (diacritics welcome)
+    validations:
+      required: true
+  - type: dropdown
+    id: resource_type
+    attributes:
+      label: Resource type
+      options:
+        - "LIVE_API"
+        - "DYNAMIC_FEED"
+        - "STATIC_DATASET"
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License and attribution
+      description: e.g. OGL-ROU 1.0, CC BY 4.0 — and required credit string
+  - type: textarea
+    id: notes
+    attributes:
+      label: Documentation / notes
+      description: Any API docs, schema, or rate limits you know about

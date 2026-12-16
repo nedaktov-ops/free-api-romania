@@ -1,0 +1,18 @@
+# Declarative source registry — adding a source requires NO Python code.
+id: data.gov.ro
+name_ro: Portalul Național de Date Deschise
+name_en: Romanian National Open Data Portal
+institution_ro: Secretariatul General al Guvernului
+institution_en: General Secretariat of the Government
+kind: dcat_jsonld
+enabled: true
+verification: VERIFIED
+verification_note: >-
+  2026-12-16. robots.txt disallows /api/ for all agents and sets Crawl-Delay: 10.
+  DCAT JSON-LD catalog at /catalog.jsonld is allowed; hydra pagination 100/page, 53 pages.
+base_url: https://data.gov.ro
+catalog_path: /catalog.jsonld
+license: OGL-ROU-1.0
+attribution: "Sursa: data.gov.ro, Secretariatul General al Guvernului, OGL-ROU-1.0"
+default_resource_type: STATIC_DATASET
+sectors_from: [keywords, groups]

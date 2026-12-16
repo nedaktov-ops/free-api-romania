@@ -2,8 +2,19 @@ name: pipeline
 
 on:
   schedule:
-    - cron: "17 3 * * *"   # daily, 03:17 UTC (ASSUMPTION — tune)
+    # Incremental daily + full Sunday reconciliation (03:17 UTC, owner decision).
+    - cron: "17 3 * * 1-6"   # Mon–Sat: incremental
+    - cron: "17 3 * * 0"     # Sunday: full reconciliation
   workflow_dispatch:
+    inputs:
+      reconcile:
+        description: "Run full catalog reconciliation"
+        type: boolean
+        default: false
+      dry_run:
+        description: "Dry run (no writes)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -16,7 +27,8 @@ env:
   PIPELINE_MODE: run
   MAX_REQUESTS_PER_RUN: "200"
   MAX_ENDPOINTS_PER_DAY: "300"
-  USER_AGENT: "FreeApiRomaniaBot/0.1 (+https://github.com/nedaktov-ops/free-api-romania)"
+  USER_AGENT: "FreeApiRomaniaBot/0.2 (+https://github.com/nedaktov-ops/free-api-romania)"
+  LLM_PROVIDER: ${{ secrets.LLM_PROVIDER }}
 
 jobs:
   run:
@@ -29,18 +41,21 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Verify pipeline mode is not paused
-        run: |
-          if [ "${PIPELINE_MODE}" = "paused" ]; then
-            echo "PIPELINE_MODE=PAUSED — halting writers"; exit 1
-          fi
-      - name: Run ingest -> enrich -> validate -> publish
+      - name: Pipeline
         env:
           LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_MODEL_ID: ${{ secrets.LLM_MODEL_ID }}
-          LLM_PROVIDER: ${{ secrets.LLM_PROVIDER }}
-        run: python3 -m src.cli pipeline
+        run: |
+          FLAGS=""
+          if [ "${{ github.event.schedule }}" = "17 3 * * 0" ] || [ "${{ inputs.reconcile }}" = "true" ]; then
+            FLAGS="$FLAGS --reconcile"
+          else
+            # Daily incremental: first DCAT page only (~10s), full crawl on Sunday (~9 min).
+            FLAGS="$FLAGS --max-pages 1"
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then FLAGS="$FLAGS --dry-run"; fi
+          python3 -m src.cli $FLAGS pipeline
       - name: Commit only if content changed
         run: |
           git config user.name "free-api-romania-bot"

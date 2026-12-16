@@ -1,4 +1,8 @@
-"""Build the compact static search index consumed by the GitHub Pages UI."""
+"""Publish static meta-API outputs: catalog.json, feeds.json, search_index.json.
+
+All outputs are written on every run to GitHub Pages/CDN — the site is itself a
+zero-cost meta-API. Default views are LIVE_API and DYNAMIC_FEED only.
+"""
 
 from __future__ import annotations
 
@@ -8,55 +12,123 @@ from pathlib import Path
 from typing import Any
 
 from . import config
-from .lifecycle import is_publicly_listed
 from .logging_utils import info
 
-FIELDS = (
+DEFAULT_VIEWS = {"LIVE_API", "DYNAMIC_FEED"}
+PARENT_FIELDS = (
     "id",
-    "canonical_url",
-    "title",
-    "description",
-    "institution_normalized",
+    "title_ro",
+    "title_en",
+    "description_ro",
+    "description_en",
+    "institution_ro",
+    "institution_en",
     "administrative_level",
-    "sector_tags",
+    "county",
+    "siruta",
+    "source_id",
+    "source_url",
+    "domain_tags",
+    "resource_types",
+    "license",
+    "attribution",
+    "status",
+    "review_status",
+    "child_count",
+    "last_verified",
+    "confidence",
+)
+CHILD_FIELDS = (
+    "id",
+    "parent_id",
+    "canonical_url",
+    "resource_type",
     "format",
     "protocol",
-    "status",
+    "auth_required",
+    "health_status",
+    "latency_ms",
     "last_verified",
-    "source_id",
+    "title_ro",
+    "title_en",
+    "institution_ro",
+    "institution_en",
+    "license",
+    "attribution",
 )
 
 
-def build_index(
-    records: list[dict[str, Any]], *, dry_run: bool = False, path: Path | None = None
-) -> dict[str, Any]:
-    path = path or config.INDEX_PATH
-    listed = [r for r in records if is_publicly_listed(r)]
-    payload = {
-        "meta": {
-            "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "schema_version": "1.0.0",
-            "total_in_catalog": len(records),
-            "listed": len(listed),
-            "healthy_count": sum(1 for r in listed if r["status"] == "active"),
-            "by_source": _counts(records, "source_id"),
-            "by_status": _counts(records, "status"),
-        },
-        "endpoints": [{key: r.get(key) for key in FIELDS} for r in listed],
-    }
-    text = json.dumps(
-        payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+def _write(path: Path, payload: Any, dry_run: bool) -> int:
+    text = (
+        json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        + "\n"
     )
     if not dry_run:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text + "\n", encoding="utf-8")
-    info("index_built", listed=len(listed), bytes=len(text), dry_run=dry_run)
-    return {"listed": len(listed), "bytes": len(text), "path": str(path)}
+        path.write_text(text, encoding="utf-8")
+    return len(text)
 
 
-def _counts(records: list[dict[str, Any]], key: str) -> dict[str, int]:
-    result: dict[str, int] = {}
-    for record in records:
-        value = str(record.get(key, "unknown"))
-        result[value] = result.get(value, 0) + 1
-    return dict(sorted(result.items()))
+def build_outputs(
+    parents: list[dict[str, Any]],
+    endpoints: list[dict[str, Any]],
+    *,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    live = [
+        e
+        for e in endpoints
+        if e.get("resource_type") in DEFAULT_VIEWS
+        and e.get("health_status") not in {"archived", "quarantined"}
+    ]
+    # Faster endpoints rank higher.
+    live.sort(key=lambda e: (e.get("latency_ms") or {}).get("p95") or 10**9)
+    listed_parents = [
+        p
+        for p in parents
+        if p.get("status") in {"active", "degraded", "discovered"}
+        and p.get("review_status") != "needs_review"
+    ]
+    listed_parents.sort(key=lambda p: p.get("confidence") or 0, reverse=True)
+    meta = {
+        "generated_at": now,
+        "schema_version": config.SCHEMA_VERSION_V2,
+        "total_parents": len(parents),
+        "total_endpoints": len(endpoints),
+        "listed_parents": len(listed_parents),
+        "live_endpoints": len(live),
+        "default_views": sorted(DEFAULT_VIEWS),
+    }
+    sizes = {
+        "catalog.json": _write(
+            config.CATALOG_JSON_PATH,
+            {
+                "meta": meta,
+                "parents": [
+                    {k: p.get(k) for k in PARENT_FIELDS} for p in listed_parents
+                ],
+            },
+            dry_run,
+        ),
+        "feeds.json": _write(
+            config.FEEDS_JSON_PATH,
+            {
+                "meta": meta,
+                "endpoints": [{k: e.get(k) for k in CHILD_FIELDS} for e in live],
+            },
+            dry_run,
+        ),
+        "search_index.json": _write(
+            config.INDEX_PATH,
+            {
+                "meta": meta,
+                "endpoints": [
+                    {k: p.get(k) for k in PARENT_FIELDS} for p in listed_parents
+                ],
+            },
+            dry_run,
+        ),
+    }
+    info("outputs_built", dry_run=dry_run, **sizes)
+    return {"meta": meta, "sizes": sizes}

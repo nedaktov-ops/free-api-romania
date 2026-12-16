@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/nedaktov-ops/free-api-romania/schemas/api_endpoint.schema.json",
-  "title": "ApiEndpoint",
+  "title": "ApiEndpoint (child resource / endpoint, schema v2 extension of v1)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -59,9 +59,35 @@
     "last_verified": {"type": ["string", "null"]},
     "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "schema_version": {"type": "string"},
+    "parent_id": {"type": ["string", "null"]},
+    "resource_type": {
+      "type": ["string", "null"],
+      "enum": ["LIVE_API", "DYNAMIC_FEED", "STATIC_DATASET", null]
+    },
+    "title_en": {"type": "string"},
+    "description_en": {"type": "string"},
+    "institution_normalized_en": {"type": "string"},
+    "domain_tags": {"type": "array", "items": {"type": "string"}},
+    "county": {"type": ["string", "null"]},
+    "siruta": {"type": ["string", "null"]},
+    "license": {"type": ["string", "null"]},
+    "attribution": {"type": "string"},
+    "health_status": {
+      "type": "string",
+      "enum": ["unknown", "healthy", "slow", "degraded", "quarantined",
+              "archived", "geo_or_waf_blocked", "needs_review"]
+    },
+    "review_status": {
+      "type": "string", "enum": ["auto_published", "needs_review", "unreviewed"]
+    },
+    "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "blocked_reason": {"type": ["string", "null"]},
+    "probe_mode": {
+      "type": "string", "enum": ["head", "get_range", "not_probed"]
+    },
     "provenance": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "properties": {
         "raw_record_ref": {"type": "string"},
         "ingest_run_id": {"type": "string"},

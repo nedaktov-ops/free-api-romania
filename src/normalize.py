@@ -5,6 +5,27 @@ from __future__ import annotations
 import re
 from typing import Any
 
+# Deterministic English labels for the controlled vocabulary. LLM fills free text.
+SECTOR_EN = {
+    "healthcare": "Healthcare",
+    "education": "Education",
+    "transportation": "Transportation",
+    "finance": "Finance",
+    "justice": "Justice",
+    "environment": "Environment",
+    "procurement": "Procurement",
+    "administration": "Administration",
+    "agriculture": "Agriculture",
+    "energy": "Energy",
+    "society": "Society",
+    "other": "Other",
+}
+
+
+def translate_sector(sector: str) -> str:
+    return SECTOR_EN.get(sector, sector)
+
+
 LEGAL_SUFFIXES = re.compile(
     r"\s*(?:S\.?A\.?|S\.?R\.?L\.?|S\.?C\.?|A\.?N\.?A\.?F\.?|P\.?F\.?|ONG)\s*\.?$",
     re.IGNORECASE,
@@ -74,12 +95,26 @@ def deterministic_enrichment(
     institution = normalize_institution(
         raw_institution, tax.get("institution_aliases", {})
     )
-    confidence = 0.8 if primary != "other" else 0.35
+    # CKAN org/group mapping is high-trust; keyword-only inference is less so.
+    group_hit = any(
+        tag in tax.get("group_to_sector", {}) for tag in endpoint.get("sector_tags", [])
+    )
+    authoritative_institution = bool(raw_institution and institution != "unknown")
+    confidence = (
+        0.9
+        if group_hit or (authoritative_institution and primary != "other")
+        else 0.75
+        if primary != "other"
+        else 0.35
+    )
     summary = (description or title or "No description provided.").strip()[:200]
     return {
         "normalized_institution": institution,
+        "normalized_institution_en": "",  # filled by declarative registry or Stage 2 LLM
         "primary_domain": primary,
         "secondary_domains": secondary,
         "confidence": confidence,
         "summary": summary,
+        "summary_en": "",
+        "institution_known": bool(raw_institution and institution != "unknown"),
     }

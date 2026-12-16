@@ -81,6 +81,8 @@ class PoliteClient:
             float(config.env("POLITE_DELAY_SECONDS", "0.5")),
             self._crawl_delay.get(host, 0.0),
         )
+        # Per-host jitter breaks lockstep retries across hosts.
+        delay += random.uniform(0, float(self.politeness["backoff_jitter_seconds"]))
         last = self._last_host_access.get(host)
         if last is not None:
             wait = delay - (time.monotonic() - last)
@@ -115,6 +117,10 @@ class PoliteClient:
         raise RuntimeError(f"GET failed after {attempts} attempts: {url}") from last_exc
 
     def head(self, url: str) -> tuple[int, float | None]:
+        # Robots is enforced globally, including health probes.
+        if not self._robots_allowed(url):
+            warn("robots_disallowed_probe", url=url)
+            raise RobotsDisallowed(f"robots.txt disallows {url}")
         self.quota.allow(1)
         self._pace(url)
         start = time.monotonic()
@@ -122,6 +128,89 @@ class PoliteClient:
             url, timeout=float(self.politeness["timeout_seconds"]), allow_redirects=True
         )
         return response.status_code, (time.monotonic() - start) * 1000
+
+    def probe(self, url: str) -> dict[str, Any]:
+        """HEAD first, then GET with Range bytes=0-1024 when HEAD is unsupported.
+
+        Classifies 403/429/timeout as geo_or_waf_blocked so a US runner IP does not
+        falsely archive a Romanian endpoint that blocks foreign traffic.
+        """
+        mode = "head"
+        try:
+            code, latency = self.head(url)
+        except RobotsDisallowed:
+            return {
+                "code": None,
+                "latency_ms": None,
+                "mode": "not_probed",
+                "classification": "geo_or_waf_blocked",
+                "reason": "robots_disallowed",
+                "skip": True,
+            }
+        except Exception as exc:
+            name = type(exc).__name__
+            if "Timeout" in name or "Timeout" in str(exc):
+                return {
+                    "code": None,
+                    "latency_ms": None,
+                    "mode": mode,
+                    "classification": "geo_or_waf_blocked",
+                    "reason": "timeout",
+                    "skip": True,
+                }
+            return {
+                "code": None,
+                "latency_ms": None,
+                "mode": mode,
+                "classification": "geo_or_waf_blocked",
+                "reason": f"transport_error:{name}",
+                "skip": True,
+            }
+
+        if code in (405, 501):
+            mode = "get_range"
+            self.quota.allow(1)
+            self._pace(url)
+            start = time.monotonic()
+            try:
+                response = self.session.get(
+                    url,
+                    headers={"Range": "bytes=0-1024"},
+                    stream=True,
+                    timeout=float(self.politeness["timeout_seconds"]),
+                    allow_redirects=True,
+                )
+                code = response.status_code
+                latency = (time.monotonic() - start) * 1000
+                response.close()
+            except Exception as exc:
+                return {
+                    "code": None,
+                    "latency_ms": None,
+                    "mode": mode,
+                    "classification": "geo_or_waf_blocked",
+                    "reason": f"transport_error:{type(exc).__name__}",
+                    "skip": True,
+                }
+
+        if code in (403, 429):
+            classification = "geo_or_waf_blocked"
+        elif code in (404, 410):
+            classification = "dead"
+        elif code >= 500:
+            classification = "transient"
+        elif 200 <= code < 400:
+            classification = "healthy"
+        else:
+            classification = "unknown"
+        return {
+            "code": code,
+            "latency_ms": latency,
+            "mode": mode,
+            "classification": classification,
+            "reason": f"http_{code}",
+            "skip": classification == "geo_or_waf_blocked",
+        }
 
 
 class FakeClient:

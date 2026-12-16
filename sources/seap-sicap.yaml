@@ -1,0 +1,21 @@
+id: seap-sicap
+name_ro: Sistemul Electronic de Achiziții Publice
+name_en: Electronic Public Procurement System
+institution_ro: SEAP / ANAP
+institution_en: SEAP / ANAP
+kind: manual_seed
+enabled: false
+verification: VERIFY
+verification_note: >-
+  e-licitatie.ro is confirmed as the official SEAP/SICAP platform. NO official public
+  unauthenticated API was confirmed on 2026-12-16. Third-party APIs (sicap.ai, Apify)
+  are NOT official and must not be presented as institutional endpoints.
+  Prefer SEAP-derived datasets already published on data.gov.ro (e.g. "Achiziții publice").
+base_url: https://www.e-licitatie.ro
+endpoints:
+  - url: https://www.e-licitatie.ro/
+    name_ro: Platforma SEAP
+    name_en: SEAP platform
+    resource_type: STATIC_DATASET
+license: UNKNOWN
+attribution: ""

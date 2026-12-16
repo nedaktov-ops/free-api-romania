@@ -1,0 +1,86 @@
+from src import config, health, publish, sources
+from src.models import new_endpoint
+from src.parents import build_parents
+
+MANDATORY = {"anaf", "bnr", "insse-tempo", "ancpi-eterra", "seap-sicap"}
+
+
+def test_declarative_registry_seeds_mandatory_sources():
+    registry = sources.load_registry()
+    assert MANDATORY <= set(registry)
+    assert registry["bnr"]["verification"] == "VERIFY"
+    assert registry["bnr"]["enabled"] is False
+    assert registry["data.gov.ro"]["enabled"] is True
+    assert registry["openadmindata"]["kind"] == "static_json"
+
+
+def test_waf_block_is_a_skip_not_a_failure():
+    class ProbeClient:
+        def probe(self, url):
+            return {
+                "code": 403,
+                "latency_ms": None,
+                "mode": "head",
+                "classification": "geo_or_waf_blocked",
+                "reason": "http_403",
+                "skip": True,
+            }
+
+    ep = new_endpoint(url="https://example.org/blocked", title="x")
+    result = health.probe(ProbeClient(), ep)
+    assert result["skip"] is True
+    assert result["classification"] == "geo_or_waf_blocked"
+    updated = health.apply_probe(ep, result)
+    assert updated["consecutive_failures"] == 0
+    assert updated["health_status"] == "geo_or_waf_blocked"
+
+
+def test_get_range_fallback_is_recorded():
+    class ProbeClient:
+        def probe(self, url):
+            return {
+                "code": 200,
+                "latency_ms": 40.0,
+                "mode": "get_range",
+                "classification": "healthy",
+                "reason": "http_200",
+                "skip": False,
+            }
+
+    ep = new_endpoint(url="https://example.org/range", title="x")
+    updated = health.apply_probe(ep, health.probe(ProbeClient(), ep))
+    assert updated["probe_mode"] == "get_range"
+    assert updated["health_status"] == "healthy"
+
+
+def test_parent_aggregation_groups_children():
+    a = new_endpoint(
+        url="https://example.org/a", title="Dataset", parent_id="ds_parent"
+    )
+    b = new_endpoint(
+        url="https://example.org/b",
+        title="Dataset extra",
+        parent_id="ds_parent",
+        resource_type="LIVE_API",
+    )
+    built = build_parents([a, b])
+    assert len(built) == 1
+    assert built[0]["id"].startswith("ds_")
+    assert built[0]["child_count"] == 2
+    assert set(built[0]["resource_types"]) == {"STATIC_DATASET", "LIVE_API"}
+
+
+def test_publish_outputs_are_dry_run_capable():
+    parent = build_parents(
+        [
+            new_endpoint(
+                url="https://example.org/api", title="API", resource_type="LIVE_API"
+            )
+        ]
+    )[0]
+    child = new_endpoint(
+        url="https://example.org/api", title="API", resource_type="LIVE_API"
+    )
+    result = publish.build_outputs([parent], [child], dry_run=True)
+    assert result["meta"]["live_endpoints"] == 1
+    assert all(size > 0 for size in result["sizes"].values())

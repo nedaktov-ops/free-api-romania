@@ -1,40 +1,46 @@
-# Architecture (v0.1 skeleton)
+# Architecture (v2)
 
 ```
-data.gov.ro DCAT JSON-LD ─┐  (CKAN /api/ disallowed by robots.txt)
-                  ├─> ingest ─> quarantine/<run>/raw ─> normalize ─> enrich (rules → LLM) ─> validate ─> publish ─> index.html
-openadmindata ────┘        │                                  │              │
-                           └──> backup/<ts>_<stage>/ <──────────┴──────────────┘
+sources/*.yaml ──> declarative registry ──> generic adapter ──> child endpoints.jsonl
+                                                                      │
+                                                     deterministic Stage 1 (rules)
+                                                                      │
+                                          ambiguous + key ──> Stage 2 LLM (v2 prompt)
+                                                                      │
+                                                  tiered health probes (HEAD/GET-Range)
+                                                                      │
+                       parents.jsonl ──> catalog.json / feeds.json / search_index.json ──> index.html
 ```
 
 ## Components
 
 | Module | Responsibility |
 | --- | --- |
-| `src/ingest/datagovro_dcat.py` | Primary: hydra-paginated DCAT JSON-LD → endpoints (robots-compliant) |
-| `src/ingest/datagovro.py` | CKAN connector retained but **disabled** — robots.txt disallows `/api/` |
-| `src/ingest/openadmindata.py` | 4 static JSON endpoints as catalog entries + geography lookup |
-| `src/normalize.py` | Deterministic institution/sector/level rules (no LLM) |
-| `src/enrich.py` | Versioned prompt, strict JSON, confidence clamp, category rejection, cache, fallback |
-| `src/health.py` / `src/lifecycle.py` | Probes, 429-as-skip, state machine, circuit breaker |
-| `src/backup.py` | Checksummed snapshots, verified restore, retention |
-| `src/storage.py` | Idempotent, atomic JSONL writes; curated-field preservation |
-| `src/publish.py` | Compact static index + status metadata |
-| `index.html` | GitHub Pages faceted search UI (client-side, diacritics-insensitive) |
+| `src/sources.py` | Loads `sources/*.yaml`; zero-code source onboarding |
+| `src/ingest/generic.py` | Dispatches by `kind`: dcat_jsonld / ckan / static_json / manual_seed / arcgis_hub |
+| `src/ingest/datagovro_dcat.py` | Hydra-paginated DCAT JSON-LD → endpoints (robots-compliant) |
+| `src/normalize.py` | Stage 1 deterministic rules, CKAN org/tag mapping, bilingual sector labels |
+| `src/enrich.py` | Stage 2 LLM, strict JSON, confidence clamp, `(hash,prompt,model)` cache, needs_review + audit |
+| `src/http_client.py` | Global robots + Crawl-Delay, per-host jitter, HEAD → GET Range, WAF classification |
+| `src/health.py` / `src/lifecycle.py` | Tiered probes, p95/slow, 3/7/45-day lifecycle, circuit breaker |
+| `src/parents.py` | Parent Dataset/Service aggregation (1:many) |
+| `src/publish.py` | Static meta-API outputs with `last_verified` |
+| `src/backup.py` | Verified snapshots + gzip archives + retention |
+| `index.html` | Bilingual faceted UI (no map in v1) |
 
 ## Invariants
 
 1. No writer runs when `PIPELINE_MODE=PAUSED` or `--dry-run`.
-2. Every bulk mutation is preceded by a verified snapshot.
-3. No hard delete; lifecycle ends at `archived`.
-4. 429/rate-limit never increments a failure counter.
-5. LLM output is validated, clamped, cached and falls back to deterministic rules.
-6. Prompt `v1` is immutable; changes create `v2`.
-7. All writes are idempotent: unchanged content produces no commit.
+2. Every bulk mutation follows a verified snapshot.
+3. No hard delete; lifecycle ends at `archived` after 45 days.
+4. 403/429/timeout never increment failures (`geo_or_waf_blocked`).
+5. `enabled: false` / `verification: VERIFY` sources never become active implicitly.
+6. Writes are idempotent; unchanged content produces no commit.
+7. >10% mutation in one run trips the circuit breaker and halts writes.
 
-## Open verification items
+## Verified source caveats
 
-- Provider endpoint/quota for in-CI LLM key — `[VERIFY]`.
-- data.gov.ro robots — VERIFIED: `/api/` disallowed, `Crawl-Delay: 10`; DCAT used instead.
-- Open Admin Data robots — `[VERIFY before production crawl]`.
-- Lifecycle thresholds and sector vocabulary — `[ASSUMPTION]`, tunable in `config/`.
+- `data.gov.ro`: `/api/` disallowed by robots; DCAT `/catalog.jsonld` used instead; 53 pages.
+- `data.primariatm.ro`: CKAN confirmed, but `/api/3/action/package_search` disallowed by robots — connector disabled.
+- BNR: direct XML rates retired 2026-08-06; seed retained for provenance only.
+- ANCPI/eTerra, ANAF, INSSE TEMPO, SEAP/SICAP, București, Cluj, Iași: VERIFY before enabling.

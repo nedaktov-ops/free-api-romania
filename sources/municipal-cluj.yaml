@@ -1,0 +1,14 @@
+id: municipal-cluj
+name_ro: Primăria Cluj-Napoca — Date Deschise
+name_en: Cluj-Napoca City Hall Open Data
+institution_ro: Primăria Municipiului Cluj-Napoca
+institution_en: Cluj-Napoca City Hall
+kind: manual_seed
+enabled: false
+verification: VERIFY
+verification_note: >-
+  No official machine-readable open-data portal endpoint confirmed on 2026-12-16.
+  Seed is a placeholder for research, not an active connector.
+base_url: https://www.clujnapoca.ro
+license: UNKNOWN
+attribution: ""

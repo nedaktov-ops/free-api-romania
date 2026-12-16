@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nedaktov-ops/free-api-romania/schemas/api_endpoint.schema.json",
+  "title": "ApiEndpoint (child resource / endpoint, schema v2 extension of v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "canonical_url", "title", "institution_raw", "institution_normalized",
+    "administrative_level", "sector_tags", "format", "protocol", "auth_required",
+    "source_id", "discovery_method", "status", "consecutive_failures",
+    "first_seen", "last_seen", "content_hash", "schema_version"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^ep_[0-9a-f]{16}$"},
+    "canonical_url": {"type": "string", "format": "uri"},
+    "title": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "institution_raw": {"type": "string"},
+    "institution_normalized": {"type": "string"},
+    "administrative_level": {
+      "type": "string",
+      "enum": ["national", "county", "municipality", "other"]
+    },
+    "sector_tags": {
+      "type": "array",
+      "items": {"type": "string"},
+      "uniqueItems": true
+    },
+    "format": {
+      "type": "string",
+      "enum": ["json", "xml", "csv", "xlsx", "xls", "rdf", "html", "zip", "other"]
+    },
+    "protocol": {
+      "type": "string",
+      "enum": ["rest", "ckan", "sparql", "dcat", "feed", "download", "static_json", "unknown"]
+    },
+    "auth_required": {"type": ["boolean", "string"], "enum": [true, false, "unknown"]},
+    "source_id": {"type": "string"},
+    "discovery_method": {
+      "type": "string",
+      "enum": ["connector", "sitemap", "openapi", "feed", "manual", "discovered"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "degraded", "quarantined", "archived", "pending_review", "discovered"]
+    },
+    "consecutive_failures": {"type": "integer", "minimum": 0},
+    "latency_ms": {
+      "type": "object",
+      "properties": {
+        "p50": {"type": ["number", "null"]},
+        "p95": {"type": ["number", "null"]},
+        "last": {"type": ["number", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "first_seen": {"type": "string"},
+    "last_seen": {"type": "string"},
+    "last_verified": {"type": ["string", "null"]},
+    "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "schema_version": {"type": "string"},
+    "parent_id": {"type": ["string", "null"]},
+    "resource_type": {
+      "type": ["string", "null"],
+      "enum": ["LIVE_API", "DYNAMIC_FEED", "STATIC_DATASET", null]
+    },
+    "title_en": {"type": "string"},
+    "description_en": {"type": "string"},
+    "institution_normalized_en": {"type": "string"},
+    "domain_tags": {"type": "array", "items": {"type": "string"}},
+    "county": {"type": ["string", "null"]},
+    "siruta": {"type": ["string", "null"]},
+    "license": {"type": ["string", "null"]},
+    "attribution": {"type": "string"},
+    "health_status": {
+      "type": "string",
+      "enum": ["unknown", "healthy", "slow", "degraded", "quarantined",
+              "archived", "geo_or_waf_blocked", "needs_review"]
+    },
+    "review_status": {
+      "type": "string", "enum": ["auto_published", "needs_review", "unreviewed"]
+    },
+    "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "blocked_reason": {"type": ["string", "null"]},
+    "probe_mode": {
+      "type": "string", "enum": ["head", "get_range", "not_probed"]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "raw_record_ref": {"type": "string"},
+        "ingest_run_id": {"type": "string"},
+        "prompt_version": {"type": ["string", "null"]},
+        "model_id": {"type": ["string", "null"]},
+        "curated_override_fields": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

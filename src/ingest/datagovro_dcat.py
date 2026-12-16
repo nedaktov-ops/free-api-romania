@@ -68,7 +68,9 @@ def fetch_pages(
         if not next_pages:
             break
         url = _value(next_pages[0], HYDRA + "nextPage")
-    return nodes[:limit] if limit else nodes
+    # Do NOT truncate nodes here: Dataset and Organization nodes needed for
+    # mapping may appear after the first Distribution nodes. Cap endpoints later.
+    return nodes
 
 
 def to_endpoints(

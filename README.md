@@ -44,8 +44,14 @@ pip install -r requirements.txt
 # Read-only smoke check (no network, no writes)
 python3 -m src.cli --help
 
-# Dry-run ingest against the live CKAN API (capped, writes nothing)
-python3 -m src.cli ingest --source data.gov.ro --limit 50 --dry-run
+# Dry-run ingest (first DCAT page only, writes nothing)
+python3 -m src.cli --dry-run --max-pages 1 --limit 50 --source data.gov.ro ingest
+
+# Full cycle locally: daily incremental
+python3 -m src.cli --max-pages 1 pipeline
+
+# Sunday full reconciliation (all 53 DCAT pages, ~9 min)
+python3 -m src.cli --reconcile pipeline
 
 # Offline tests
 python3 -m pytest -q
@@ -53,8 +59,21 @@ python3 -m pytest -q
 
 ## CLI flags
 
-`--dry-run` (no writes), `--limit N`, `--source {data.gov.ro,openadmindata}`,
-`--mode {run,paused}`. Structured logs are emitted as JSON to stdout.
+`--dry-run`, `--limit N`, `--source <id>`, `--mode {run,paused}`, `--force-llm`,
+`--reconcile` (full weekly crawl), `--max-pages N` (daily incremental cap). Flags work
+before or after the subcommand. Structured logs go to stderr as JSON.
+
+## Outputs
+
+`data/catalog.json` (parents), `data/feeds.json` (live APIs/feeds),
+`data/search_index.json` (parent-level search), `data/parents.jsonl`,
+`data/catalog.jsonl` (children), `data/review_audit.jsonl`.
+
+## Sources
+
+11 declarative entries in `sources/*.yaml` — adding a source needs no Python. Only 2 are
+enabled; the five mandatory institutional adapters are seeded with `verification: VERIFY`
+and `enabled: false` because their official machine-readable endpoints are unconfirmed.
 
 ## Safety
 

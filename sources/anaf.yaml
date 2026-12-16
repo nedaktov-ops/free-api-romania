@@ -1,0 +1,21 @@
+id: anaf
+name_ro: Agenția Națională de Administrare Fiscală
+name_en: National Agency for Fiscal Administration
+institution_ro: Agenția Națională de Administrare Fiscală
+institution_en: National Agency for Fiscal Administration
+kind: manual_seed
+enabled: false
+verification: VERIFY
+verification_note: >-
+  No official public unauthenticated open API was confirmed on 2026-12-16. The ANAF
+  developer portal uses OAuth for integrators; third-party wrappers are NOT official.
+  Seed below holds the official portal as a reference only. Do not enable until an
+  officially documented endpoint and robots policy are verified.
+base_url: https://www.anaf.ro
+endpoints:
+  - path: /
+    name_ro: Portalul ANAF
+    name_en: ANAF portal
+    resource_type: STATIC_DATASET
+license: UNKNOWN
+attribution: ""

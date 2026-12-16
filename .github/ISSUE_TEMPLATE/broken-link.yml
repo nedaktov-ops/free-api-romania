@@ -1,0 +1,36 @@
+name: Report a broken link
+description: One-click report for a dead, blocked, or wrong endpoint.
+title: "Broken endpoint: "
+labels: ["broken-link"]
+body:
+  - type: input
+    id: endpoint_id
+    attributes:
+      label: endpoint_id
+      description: Copy from catalog.json (format ep_xxxxxxxxxxxxxxxx)
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: What did you see?
+      options:
+        - "404 / 410 (gone)"
+        - "403 / 429 (blocked)"
+        - "timeout / slow"
+        - "wrong content"
+        - "other"
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: URL
+      description: The exact URL from the catalog entry
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Extra details
+      description: Country you are browsing from, date, screenshot
