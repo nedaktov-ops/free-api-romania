@@ -188,6 +188,7 @@ class Enricher:
                         continue
                     response.raise_for_status()
                     text = response.json()["choices"][0]["message"]["content"]
+                    time.sleep(0.35)  # polite pacing between free-tier calls
                     self.provider_name = spec["name"]
                     self.model_id = spec["model"]
                     info(

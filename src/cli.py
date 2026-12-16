@@ -127,8 +127,30 @@ def cmd_enrich(args: argparse.Namespace) -> int:
         if s.get("institution_en")
     }
     records = storage.load_catalog()
+    pending = [
+        r for r in records if r.get("review_status") in {"needs_review", "unreviewed"}
+    ]
+    if not pending:
+        pending = records
+    cap = config.int_env("MAX_ENRICH_PER_RUN", 60)
+    cursor_path = config.DATA_DIR / "enrich_cursor.json"
+    try:
+        offset = int(json.loads(cursor_path.read_text(encoding="utf-8"))["offset"])
+    except Exception:
+        offset = 0
     if args.limit:
-        records = records[: args.limit]
+        records = pending[: min(args.limit, cap)]
+    else:
+        total = len(pending)
+        batch = pending[offset : offset + cap]
+        if len(batch) < cap and total:
+            batch += pending[: cap - len(batch)]
+        next_offset = (offset + len(batch)) % total if total else 0
+        records = batch
+        if not args.dry_run:
+            cursor_path.write_text(
+                json.dumps({"offset": next_offset}) + "\n", encoding="utf-8"
+            )
     enricher = Enricher(registry_en=en_names)
     enriched = [
         enricher.enrich(r, dry_run=args.dry_run, force_llm=args.force_llm)
