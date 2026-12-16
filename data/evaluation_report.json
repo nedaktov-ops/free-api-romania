@@ -1,14 +1,14 @@
 {
   "accuracy": {
-    "domain_tags": 0.85,
-    "institution": 1.0,
+    "domain_tags": 0.5,
+    "institution": 0.9,
     "resource_type": 1.0,
-    "summary_en": 0.65,
-    "summary_ro": 0.8
+    "summary_en": 0.0,
+    "summary_ro": 0.6
   },
   "checks": {
-    "domain_tags": true,
-    "institution": true,
+    "domain_tags": false,
+    "institution": false,
     "resource_type": true
   },
   "evaluated": 20,
@@ -26,6 +26,44 @@
       },
       {
         "expected": [
+          "administration"
+        ],
+        "got": [
+          "other"
+        ],
+        "title": "Registrul hotărârilor"
+      },
+      {
+        "expected": [
+          "administration"
+        ],
+        "got": [
+          "other"
+        ],
+        "title": "Regiuni de dezvoltare"
+      },
+      {
+        "expected": [
+          "administration"
+        ],
+        "got": [
+          "other"
+        ],
+        "title": "Județele României"
+      },
+      {
+        "expected": [
+          "procurement",
+          "healthcare"
+        ],
+        "got": [
+          "finance",
+          "healthcare"
+        ],
+        "title": "Licitații publice"
+      },
+      {
+        "expected": [
           "finance",
           "administration"
         ],
@@ -36,81 +74,129 @@
       },
       {
         "expected": [
+          "finance",
+          "administration"
+        ],
+        "got": [
+          "finance"
+        ],
+        "title": "Bugetul municipiului"
+      },
+      {
+        "expected": [
           "administration",
           "finance"
         ],
         "got": [
-          "administration"
+          "other"
         ],
         "title": "Date statistice TEMPO"
       }
     ],
-    "institution": [],
+    "institution": [
+      {
+        "expected": "ANAF",
+        "got": "unknown",
+        "title": "Starea fiscală a contribuabilului"
+      },
+      {
+        "expected": "ANAF",
+        "got": "unknown",
+        "title": "E-Factura"
+      }
+    ],
     "resource_type": [],
     "summary_en": [
       {
+        "expected": "Annual budget of the Anti-Fraud Department.",
+        "got": "",
+        "title": "Buget DLAF"
+      },
+      {
         "expected": "Public SEAP information on 2026 procurement.",
-        "got": "Public information from SEAP regarding procurements processed in 2026.",
+        "got": "",
         "title": "Achiziții publice 2026"
       },
       {
+        "expected": "Validated air quality measurements.",
+        "got": "",
+        "title": "Calitatea aerului"
+      },
+      {
+        "expected": "Register of Mureș County Council decisions.",
+        "got": "",
+        "title": "Registrul hotărârilor"
+      },
+      {
+        "expected": "List of public healthcare units in Romania.",
+        "got": "",
+        "title": "Unități sanitare"
+      },
+      {
         "expected": "SIRUTA register of administrative territorial units.",
-        "got": "SIRUTA geographical nomenclatures.",
+        "got": "",
         "title": "Unități administrativ-teritoriale SIRUTA"
       },
       {
-        "expected": "Romanian development regions in JSON format.",
-        "got": "Development regions of Romania",
-        "title": "Regiuni de dezvoltare"
-      },
-      {
-        "expected": "Data on companies registered with the Trade Register.",
+        "expected": "Daily foreign exchange rates in XML format.",
         "got": "",
-        "title": "Registrul comerțului"
+        "title": "Cursuri de schimb"
       },
       {
-        "expected": "Budget execution of Cluj-Napoca municipality.",
-        "got": "Local budgetary execution of the municipality.",
-        "title": "Bugetul municipiului"
-      },
-      {
-        "expected": "Public ANCPI geospatial data.",
-        "got": "Public geospatial services.",
-        "title": "Geoportal ANCPI"
-      },
-      {
-        "expected": "List of Romanian cities in JSON format.",
-        "got": "List of cities from Romania.",
-        "title": "Orașe din România"
+        "expected": "Romanian development regions in JSON format.",
+        "got": "",
+        "title": "Regiuni de dezvoltare"
       }
     ],
     "summary_ro": [
       {
         "expected": "Nomenclatorul unităților administrativ-teritoriale SIRUTA.",
-        "got": "Nomenclatoare geografice SIRUTA.",
+        "got": "Nomenclatoare geografice SIRUTA",
         "title": "Unități administrativ-teritoriale SIRUTA"
       },
       {
+        "expected": "Lista județelor României în format JSON.",
+        "got": "Lista județelor",
+        "title": "Județele României"
+      },
+      {
         "expected": "Serviciu REST pentru verificarea stării fiscale a contribuabililor.",
-        "got": "API REST pentru verificarea contribuabililor TVA.",
+        "got": "API REST pentru verificarea contribuabililor TVA",
         "title": "Starea fiscală a contribuabilului"
       },
       {
         "expected": "Rutele și orarele transportului public.",
-        "got": "Rute și orare de transport public.",
+        "got": "Rute și orare de transport public",
         "title": "Transport public"
       },
       {
+        "expected": "Execuția bugetară a municipiului Cluj-Napoca.",
+        "got": "Execuția bugetară locală",
+        "title": "Bugetul municipiului"
+      },
+      {
         "expected": "Date geospațiale publice ANCPI.",
-        "got": "Servicii geospațiale publice.",
+        "got": "Servicii geospațiale publice",
         "title": "Geoportal ANCPI"
+      },
+      {
+        "expected": "Lista orașelor din România în format JSON.",
+        "got": "Lista orașelor",
+        "title": "Orașe din România"
+      },
+      {
+        "expected": "Statistica beneficiarilor alocației de stat pentru copii.",
+        "got": "Statistica privind beneficiarii alocației",
+        "title": "Alocația de stat pentru copii"
       }
     ]
   },
-  "model": "openai/gpt-oss-20b",
+  "incomplete": true,
+  "model": "",
   "passed": true,
   "prompt_version": "v4",
-  "provider": "groq",
+  "provider": "unconfigured",
+  "stage1_fallbacks": 20,
   "thresholds": {
     "domain_tags_summary": 0.85,
     "institution_resource_type": 0.95
