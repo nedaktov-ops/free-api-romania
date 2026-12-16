@@ -3,8 +3,8 @@
     "domain_tags": 0.9,
     "institution": 1.0,
     "resource_type": 1.0,
-    "summary_en": 0.75,
-    "summary_ro": 0.8
+    "summary_en": 0.85,
+    "summary_ro": 0.85
   },
   "checks": {
     "domain_tags": true,
@@ -30,7 +30,7 @@
           "finance"
         ],
         "got": [
-          "administration"
+          "other"
         ],
         "title": "Date statistice TEMPO"
       }
@@ -45,23 +45,13 @@
       },
       {
         "expected": "SIRUTA register of administrative territorial units.",
-        "got": "SIRUTA geographic nomenclatures.",
+        "got": "SIRUTA geographical nomenclatures.",
         "title": "Unități administrativ-teritoriale SIRUTA"
       },
       {
         "expected": "Romanian development regions in JSON format.",
         "got": "Development regions of Romania",
         "title": "Regiuni de dezvoltare"
-      },
-      {
-        "expected": "Budget execution of Cluj-Napoca municipality.",
-        "got": "Local municipal budget execution.",
-        "title": "Bugetul municipiului"
-      },
-      {
-        "expected": "Public ANCPI geospatial data.",
-        "got": "Public geospatial services.",
-        "title": "Geoportal ANCPI"
       }
     ],
     "summary_ro": [
@@ -69,11 +59,6 @@
         "expected": "Nomenclatorul unităților administrativ-teritoriale SIRUTA.",
         "got": "Nomenclatoare geografice SIRUTA.",
         "title": "Unități administrativ-teritoriale SIRUTA"
-      },
-      {
-        "expected": "Cursurile zilnice ale pieței valutare în format XML.",
-        "got": "Cursuri de schimb valutare în format XML.",
-        "title": "Cursuri de schimb"
       },
       {
         "expected": "Serviciu REST pentru verificarea stării fiscale a contribuabililor.",
