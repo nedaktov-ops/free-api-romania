@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nedaktov-ops/free-api-romania/schemas/parent.schema.json",
+  "title": "ParentDatasetService",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "title_ro", "title_en", "description_ro", "description_en",
+    "institution_ro", "institution_en", "source_id", "domain_tags",
+    "resource_types", "status", "child_count", "content_hash", "schema_version"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^ds_[0-9a-f]{16}$"},
+    "title_ro": {"type": "string", "minLength": 1},
+    "title_en": {"type": "string"},
+    "description_ro": {"type": "string"},
+    "description_en": {"type": "string"},
+    "institution_ro": {"type": "string"},
+    "institution_en": {"type": "string"},
+    "administrative_level": {"type": "string",
+      "enum": ["national", "county", "municipality", "other"]},
+    "county": {"type": ["string", "null"]},
+    "siruta": {"type": ["string", "null"]},
+    "source_id": {"type": "string"},
+    "source_url": {"type": ["string", "null"]},
+    "domain_tags": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "resource_types": {"type": "array", "items": {
+      "type": "string", "enum": ["LIVE_API", "DYNAMIC_FEED", "STATIC_DATASET"]}},
+    "license": {"type": ["string", "null"]},
+    "attribution": {"type": "string"},
+    "status": {"type": "string",
+      "enum": ["active", "degraded", "quarantined", "archived", "discovered", "needs_review"]},
+    "child_count": {"type": "integer", "minimum": 0},
+    "first_seen": {"type": "string"},
+    "last_seen": {"type": "string"},
+    "last_verified": {"type": ["string", "null"]},
+    "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "review_status": {"type": "string",
+      "enum": ["auto_published", "needs_review", "unreviewed"]},
+    "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "schema_version": {"type": "string"},
+    "provenance": {"type": "object"}
+  }
+}

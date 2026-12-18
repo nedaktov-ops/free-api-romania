@@ -1,10 +1,10 @@
 {
   "accuracy": {
-    "domain_tags": 0.85,
+    "domain_tags": 0.9,
     "institution": 1.0,
     "resource_type": 1.0,
-    "summary_en": 0.85,
-    "summary_ro": 0.75
+    "summary_en": 0.75,
+    "summary_ro": 0.8
   },
   "checks": {
     "domain_tags": true,
@@ -14,16 +14,6 @@
   "evaluated": 20,
   "failures": {
     "domain_tags": [
-      {
-        "expected": [
-          "procurement"
-        ],
-        "got": [
-          "finance",
-          "procurement"
-        ],
-        "title": "Achiziții publice 2026"
-      },
       {
         "expected": [
           "finance",
@@ -40,7 +30,7 @@
           "finance"
         ],
         "got": [
-          "other"
+          "administration"
         ],
         "title": "Date statistice TEMPO"
       }
@@ -48,6 +38,16 @@
     "institution": [],
     "resource_type": [],
     "summary_en": [
+      {
+        "expected": "Public SEAP information on 2026 procurement.",
+        "got": "Public information from SEAP regarding procurements processed in 2026.",
+        "title": "Achiziții publice 2026"
+      },
+      {
+        "expected": "SIRUTA register of administrative territorial units.",
+        "got": "SIRUTA geographical nomenclatures.",
+        "title": "Unități administrativ-teritoriale SIRUTA"
+      },
       {
         "expected": "Romanian development regions in JSON format.",
         "got": "Development regions of Romania",
@@ -59,21 +59,21 @@
         "title": "Bugetul municipiului"
       },
       {
-        "expected": "Public ANCPI geospatial data.",
-        "got": "Public geospatial services.",
-        "title": "Geoportal ANCPI"
+        "expected": "List of Romanian cities in JSON format.",
+        "got": "List of cities from Romania.",
+        "title": "Orașe din România"
       }
     ],
     "summary_ro": [
       {
         "expected": "Nomenclatorul unităților administrativ-teritoriale SIRUTA.",
-        "got": "Nomenclatoare geografice SIRUTA și unități administrativ-teritoriale.",
+        "got": "Nomenclatoare geografice SIRUTA.",
         "title": "Unități administrativ-teritoriale SIRUTA"
       },
       {
-        "expected": "Cursurile zilnice ale pieței valutare în format XML.",
-        "got": "Cursuri de schimb valutare în format XML.",
-        "title": "Cursuri de schimb"
+        "expected": "Lista județelor României în format JSON.",
+        "got": "Lista județelor",
+        "title": "Județele României"
       },
       {
         "expected": "Serviciu REST pentru verificarea stării fiscale a contribuabililor.",
@@ -82,13 +82,8 @@
       },
       {
         "expected": "Rutele și orarele transportului public.",
-        "got": "Rute și orare de transport public.",
+        "got": "Rute și orare de transport public",
         "title": "Transport public"
-      },
-      {
-        "expected": "Date geospațiale publice ANCPI.",
-        "got": "Servicii geospațiale publice.",
-        "title": "Geoportal ANCPI"
       }
     ]
   },
