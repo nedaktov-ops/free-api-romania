@@ -3,7 +3,7 @@
     "domain_tags": 0.9,
     "institution": 1.0,
     "resource_type": 1.0,
-    "summary_en": 0.75,
+    "summary_en": 0.8,
     "summary_ro": 0.8
   },
   "checks": {
@@ -44,36 +44,26 @@
         "title": "Achiziții publice 2026"
       },
       {
-        "expected": "SIRUTA register of administrative territorial units.",
-        "got": "SIRUTA geographical nomenclatures.",
-        "title": "Unități administrativ-teritoriale SIRUTA"
-      },
-      {
         "expected": "Romanian development regions in JSON format.",
-        "got": "Development regions of Romania",
+        "got": "Development regions of Romania.",
         "title": "Regiuni de dezvoltare"
       },
       {
         "expected": "Budget execution of Cluj-Napoca municipality.",
-        "got": "Local municipal budget execution.",
+        "got": "Local budgetary execution of the municipality.",
         "title": "Bugetul municipiului"
       },
       {
-        "expected": "List of Romanian cities in JSON format.",
-        "got": "List of cities from Romania.",
-        "title": "Orașe din România"
+        "expected": "Public ANCPI geospatial data.",
+        "got": "Public geospatial services.",
+        "title": "Geoportal ANCPI"
       }
     ],
     "summary_ro": [
       {
         "expected": "Nomenclatorul unităților administrativ-teritoriale SIRUTA.",
-        "got": "Nomenclatoare geografice SIRUTA.",
+        "got": "Nomenclatoare geografice SIRUTA pentru unități administrativ-teritoriale.",
         "title": "Unități administrativ-teritoriale SIRUTA"
-      },
-      {
-        "expected": "Lista județelor României în format JSON.",
-        "got": "Lista județelor",
-        "title": "Județele României"
       },
       {
         "expected": "Serviciu REST pentru verificarea stării fiscale a contribuabililor.",
@@ -82,8 +72,13 @@
       },
       {
         "expected": "Rutele și orarele transportului public.",
-        "got": "Rute și orare de transport public",
+        "got": "Rute și orare de transport public.",
         "title": "Transport public"
+      },
+      {
+        "expected": "Lista orașelor din România în format JSON.",
+        "got": "Lista orașelor",
+        "title": "Orașe din România"
       }
     ]
   },
