@@ -22,7 +22,7 @@
         "got": [
           "finance"
         ],
-        "title": "Registrul comerțului"
+        "title": "Bugetul municipiului"
       },
       {
         "expected": [
@@ -40,7 +40,7 @@
     "summary_en": [
       {
         "expected": "Public SEAP information on 2026 procurement.",
-        "got": "Public information from SEAP regarding procurements processed in 2026.",
+        "got": "Public information from SEAP regarding procurements processed in 2026",
         "title": "Achiziții publice 2026"
       },
       {
@@ -49,20 +49,20 @@
         "title": "Regiuni de dezvoltare"
       },
       {
-        "expected": "Budget execution of Cluj-Napoca municipality.",
-        "got": "Local budgetary execution of the municipality.",
-        "title": "Bugetul municipiului"
+        "expected": "REST service for checking taxpayer VAT status.",
+        "got": "REST API for verifying VAT taxpayers.",
+        "title": "Starea fiscală a contribuabilului"
       },
       {
-        "expected": "Public ANCPI geospatial data.",
-        "got": "Public geospatial services.",
-        "title": "Geoportal ANCPI"
+        "expected": "Budget execution of Cluj-Napoca municipality.",
+        "got": "Municipal budget and local budget execution.",
+        "title": "Bugetul municipiului"
       }
     ],
     "summary_ro": [
       {
         "expected": "Nomenclatorul unităților administrativ-teritoriale SIRUTA.",
-        "got": "Nomenclatoare geografice SIRUTA pentru unități administrativ-teritoriale.",
+        "got": "Nomenclatoare geografice SIRUTA și unități administrativ-teritoriale.",
         "title": "Unități administrativ-teritoriale SIRUTA"
       },
       {
@@ -76,9 +76,9 @@
         "title": "Transport public"
       },
       {
-        "expected": "Lista orașelor din România în format JSON.",
-        "got": "Lista orașelor",
-        "title": "Orașe din România"
+        "expected": "Execuția bugetară a municipiului Cluj-Napoca.",
+        "got": "Bugetul municipiului și execuția bugetară locală.",
+        "title": "Bugetul municipiului"
       }
     ]
   },
