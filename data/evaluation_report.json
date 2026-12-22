@@ -1,10 +1,10 @@
 {
   "accuracy": {
-    "domain_tags": 0.9,
+    "domain_tags": 0.95,
     "institution": 1.0,
     "resource_type": 1.0,
-    "summary_en": 0.8,
-    "summary_ro": 0.8
+    "summary_en": 0.85,
+    "summary_ro": 0.85
   },
   "checks": {
     "domain_tags": true,
@@ -14,16 +14,6 @@
   "evaluated": 20,
   "failures": {
     "domain_tags": [
-      {
-        "expected": [
-          "finance",
-          "administration"
-        ],
-        "got": [
-          "finance"
-        ],
-        "title": "Bugetul municipiului"
-      },
       {
         "expected": [
           "administration",
@@ -40,7 +30,7 @@
     "summary_en": [
       {
         "expected": "Public SEAP information on 2026 procurement.",
-        "got": "Public information from SEAP regarding procurements processed in 2026",
+        "got": "Public information from SEAP regarding procurements processed in 2026.",
         "title": "Achiziții publice 2026"
       },
       {
@@ -49,13 +39,8 @@
         "title": "Regiuni de dezvoltare"
       },
       {
-        "expected": "REST service for checking taxpayer VAT status.",
-        "got": "REST API for verifying VAT taxpayers.",
-        "title": "Starea fiscală a contribuabilului"
-      },
-      {
         "expected": "Budget execution of Cluj-Napoca municipality.",
-        "got": "Municipal budget and local budget execution.",
+        "got": "Local municipal budget execution.",
         "title": "Bugetul municipiului"
       }
     ],
@@ -74,11 +59,6 @@
         "expected": "Rutele și orarele transportului public.",
         "got": "Rute și orare de transport public.",
         "title": "Transport public"
-      },
-      {
-        "expected": "Execuția bugetară a municipiului Cluj-Napoca.",
-        "got": "Bugetul municipiului și execuția bugetară locală.",
-        "title": "Bugetul municipiului"
       }
     ]
   },
