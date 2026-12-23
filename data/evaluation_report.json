@@ -1,10 +1,10 @@
 {
   "accuracy": {
-    "domain_tags": 0.95,
+    "domain_tags": 0.9,
     "institution": 1.0,
     "resource_type": 1.0,
-    "summary_en": 0.85,
-    "summary_ro": 0.85
+    "summary_en": 0.9,
+    "summary_ro": 0.8
   },
   "checks": {
     "domain_tags": true,
@@ -14,6 +14,16 @@
   "evaluated": 20,
   "failures": {
     "domain_tags": [
+      {
+        "expected": [
+          "procurement"
+        ],
+        "got": [
+          "finance",
+          "procurement"
+        ],
+        "title": "Achiziții publice 2026"
+      },
       {
         "expected": [
           "administration",
@@ -35,30 +45,30 @@
       },
       {
         "expected": "Romanian development regions in JSON format.",
-        "got": "Development regions of Romania.",
+        "got": "Development regions of Romania",
         "title": "Regiuni de dezvoltare"
-      },
-      {
-        "expected": "Budget execution of Cluj-Napoca municipality.",
-        "got": "Local municipal budget execution.",
-        "title": "Bugetul municipiului"
       }
     ],
     "summary_ro": [
       {
         "expected": "Nomenclatorul unităților administrativ-teritoriale SIRUTA.",
-        "got": "Nomenclatoare geografice SIRUTA și unități administrativ-teritoriale.",
+        "got": "Nomenclatoare geografice SIRUTA pentru unități administrativ-teritoriale.",
         "title": "Unități administrativ-teritoriale SIRUTA"
       },
       {
         "expected": "Serviciu REST pentru verificarea stării fiscale a contribuabililor.",
-        "got": "API REST pentru verificarea contribuabililor TVA.",
+        "got": "Starea fiscală a contribuabilului: API REST pentru verificarea TVA",
         "title": "Starea fiscală a contribuabilului"
       },
       {
         "expected": "Rutele și orarele transportului public.",
         "got": "Rute și orare de transport public.",
         "title": "Transport public"
+      },
+      {
+        "expected": "Lista orașelor din România în format JSON.",
+        "got": "Lista orașelor",
+        "title": "Orașe din România"
       }
     ]
   },
