@@ -3,8 +3,8 @@
     "domain_tags": 0.9,
     "institution": 1.0,
     "resource_type": 1.0,
-    "summary_en": 0.9,
-    "summary_ro": 0.8
+    "summary_en": 0.85,
+    "summary_ro": 0.85
   },
   "checks": {
     "domain_tags": true,
@@ -16,13 +16,13 @@
     "domain_tags": [
       {
         "expected": [
-          "procurement"
+          "finance",
+          "administration"
         ],
         "got": [
-          "finance",
-          "procurement"
+          "finance"
         ],
-        "title": "Achiziții publice 2026"
+        "title": "Registrul comerțului"
       },
       {
         "expected": [
@@ -40,35 +40,35 @@
     "summary_en": [
       {
         "expected": "Public SEAP information on 2026 procurement.",
-        "got": "Public information from SEAP regarding procurements processed in 2026.",
+        "got": "Public information from SEAP regarding procurements processed in 2026",
         "title": "Achiziții publice 2026"
       },
       {
         "expected": "Romanian development regions in JSON format.",
         "got": "Development regions of Romania",
         "title": "Regiuni de dezvoltare"
+      },
+      {
+        "expected": "Statistics on child state allowance beneficiaries.",
+        "got": "Statistics of recipients of the state allowance for children.",
+        "title": "Alocația de stat pentru copii"
       }
     ],
     "summary_ro": [
       {
         "expected": "Nomenclatorul unităților administrativ-teritoriale SIRUTA.",
-        "got": "Nomenclatoare geografice SIRUTA pentru unități administrativ-teritoriale.",
+        "got": "Nomenclatoare geografice SIRUTA și unități administrativ-teritoriale.",
         "title": "Unități administrativ-teritoriale SIRUTA"
       },
       {
         "expected": "Serviciu REST pentru verificarea stării fiscale a contribuabililor.",
-        "got": "Starea fiscală a contribuabilului: API REST pentru verificarea TVA",
+        "got": "API REST pentru verificarea contribuabililor TVA.",
         "title": "Starea fiscală a contribuabilului"
       },
       {
         "expected": "Rutele și orarele transportului public.",
         "got": "Rute și orare de transport public.",
         "title": "Transport public"
-      },
-      {
-        "expected": "Lista orașelor din România în format JSON.",
-        "got": "Lista orașelor",
-        "title": "Orașe din România"
       }
     ]
   },

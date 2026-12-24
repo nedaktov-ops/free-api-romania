@@ -3,7 +3,7 @@
     "config/sources.yaml": "56088ca5e2def78e7a49262934776cc2d6a4dbd78494542e341d7ea6f5fc9d8f",
     "config/taxonomy.yaml": "a863e9cc5be8d6d4213b756249a1e88b99fbdb1929d9e2c8667d439964b20682",
     "config/thresholds.yaml": "77a23beaf79cd221188a54280ef35feff9f65a82fbce9f3951a8dce1afcbbebc",
-    "data/catalog.jsonl": "57779010acfc3549aabde0366c7c8ea421d85842dc55b54f7fab2cd4605fbaf9",
+    "data/catalog.jsonl": "978811866c4627e791acd677dee3aa6a25069e7f8cc2147ce96066b2f1a3246b",
     "prompts/categorize_v1.md": "2bf9e1fa4ac3eb5cef30cfd000c9aa57d95554ab11fb882e9fa4dfd09b98a555",
     "prompts/categorize_v2.md": "4e8c62a680befbc37717968228eec347323db8c33b6eda47a5396f5dcce398b4",
     "prompts/categorize_v3.md": "5a2c40449df27f33e3ecc6fcc04127fa4e150b57a17a3d8d76695e56671a5b94",
@@ -11,11 +11,11 @@
     "schemas/api_endpoint.schema.json": "4be46335f9aaa68727939a6675b2688b8b8d457b1ac34c4e64cbadeb8112da9e",
     "schemas/parent.schema.json": "3cb60da2c7ba0cb45cad4dbf9d121d75293b257b82ac9ce1c0383e99c64f6cbe"
   },
-  "created_at": "20261223T095848Z",
-  "git_commit": "c0d2ce4",
+  "created_at": "20261224T102254Z",
+  "git_commit": "9e9fa30",
   "source_counts": {
     "catalog_records": 1436
   },
-  "stage": "pre-ingest",
+  "stage": "pre-enrich",
   "verified": true
 }
