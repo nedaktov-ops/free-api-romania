@@ -3,8 +3,8 @@
     "domain_tags": 0.9,
     "institution": 1.0,
     "resource_type": 1.0,
-    "summary_en": 0.85,
-    "summary_ro": 0.85
+    "summary_en": 0.8,
+    "summary_ro": 0.8
   },
   "checks": {
     "domain_tags": true,
@@ -39,25 +39,30 @@
     "resource_type": [],
     "summary_en": [
       {
-        "expected": "Public SEAP information on 2026 procurement.",
-        "got": "Public information from SEAP regarding procurements processed in 2026",
-        "title": "Achiziții publice 2026"
+        "expected": "SIRUTA register of administrative territorial units.",
+        "got": "SIRUTA geographical nomenclatures",
+        "title": "Unități administrativ-teritoriale SIRUTA"
       },
       {
         "expected": "Romanian development regions in JSON format.",
-        "got": "Development regions of Romania",
+        "got": "Development regions of Romania.",
         "title": "Regiuni de dezvoltare"
       },
       {
-        "expected": "Statistics on child state allowance beneficiaries.",
-        "got": "Statistics of recipients of the state allowance for children.",
-        "title": "Alocația de stat pentru copii"
+        "expected": "Budget execution of Cluj-Napoca municipality.",
+        "got": "Local budgetary execution of the municipality.",
+        "title": "Bugetul municipiului"
+      },
+      {
+        "expected": "Public ANCPI geospatial data.",
+        "got": "Public geospatial services.",
+        "title": "Geoportal ANCPI"
       }
     ],
     "summary_ro": [
       {
         "expected": "Nomenclatorul unităților administrativ-teritoriale SIRUTA.",
-        "got": "Nomenclatoare geografice SIRUTA și unități administrativ-teritoriale.",
+        "got": "Nomenclatoare geografice SIRUTA",
         "title": "Unități administrativ-teritoriale SIRUTA"
       },
       {
@@ -69,6 +74,11 @@
         "expected": "Rutele și orarele transportului public.",
         "got": "Rute și orare de transport public.",
         "title": "Transport public"
+      },
+      {
+        "expected": "Date geospațiale publice ANCPI.",
+        "got": "Servicii geospațiale publice.",
+        "title": "Geoportal ANCPI"
       }
     ]
   },
