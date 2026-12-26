@@ -39,9 +39,9 @@
     "resource_type": [],
     "summary_en": [
       {
-        "expected": "SIRUTA register of administrative territorial units.",
-        "got": "SIRUTA geographical nomenclatures",
-        "title": "Unități administrativ-teritoriale SIRUTA"
+        "expected": "Public SEAP information on 2026 procurement.",
+        "got": "Public information from SEAP regarding procurements processed in 2026.",
+        "title": "Achiziții publice 2026"
       },
       {
         "expected": "Romanian development regions in JSON format.",
@@ -49,9 +49,9 @@
         "title": "Regiuni de dezvoltare"
       },
       {
-        "expected": "Budget execution of Cluj-Napoca municipality.",
-        "got": "Local budgetary execution of the municipality.",
-        "title": "Bugetul municipiului"
+        "expected": "REST service for checking taxpayer VAT status.",
+        "got": "REST API for verifying VAT taxpayers.",
+        "title": "Starea fiscală a contribuabilului"
       },
       {
         "expected": "Public ANCPI geospatial data.",
@@ -62,8 +62,13 @@
     "summary_ro": [
       {
         "expected": "Nomenclatorul unităților administrativ-teritoriale SIRUTA.",
-        "got": "Nomenclatoare geografice SIRUTA",
+        "got": "Nomenclatoare geografice SIRUTA și unități administrativ-teritoriale.",
         "title": "Unități administrativ-teritoriale SIRUTA"
+      },
+      {
+        "expected": "Cursurile zilnice ale pieței valutare în format XML.",
+        "got": "Cursuri de schimb valutare în format XML.",
+        "title": "Cursuri de schimb"
       },
       {
         "expected": "Serviciu REST pentru verificarea stării fiscale a contribuabililor.",
@@ -72,13 +77,8 @@
       },
       {
         "expected": "Rutele și orarele transportului public.",
-        "got": "Rute și orare de transport public.",
+        "got": "Rute și orare de transport public",
         "title": "Transport public"
-      },
-      {
-        "expected": "Date geospațiale publice ANCPI.",
-        "got": "Servicii geospațiale publice.",
-        "title": "Geoportal ANCPI"
       }
     ]
   },
