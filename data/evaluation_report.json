@@ -1,9 +1,9 @@
 {
   "accuracy": {
-    "domain_tags": 0.95,
+    "domain_tags": 0.9,
     "institution": 1.0,
     "resource_type": 1.0,
-    "summary_en": 0.8,
+    "summary_en": 0.75,
     "summary_ro": 0.85
   },
   "checks": {
@@ -14,6 +14,16 @@
   "evaluated": 20,
   "failures": {
     "domain_tags": [
+      {
+        "expected": [
+          "finance",
+          "administration"
+        ],
+        "got": [
+          "finance"
+        ],
+        "title": "Registrul comerțului"
+      },
       {
         "expected": [
           "administration",
@@ -30,13 +40,18 @@
     "summary_en": [
       {
         "expected": "Public SEAP information on 2026 procurement.",
-        "got": "Public information from SEAP regarding procurements processed in 2026",
+        "got": "Public information from SEAP regarding procurements processed in 2026.",
         "title": "Achiziții publice 2026"
       },
       {
         "expected": "Romanian development regions in JSON format.",
-        "got": "Development regions of Romania.",
+        "got": "Romania's development regions.",
         "title": "Regiuni de dezvoltare"
+      },
+      {
+        "expected": "Procurement carried out by public healthcare units.",
+        "got": "Public tenders conducted by health units.",
+        "title": "Licitații publice"
       },
       {
         "expected": "Budget execution of Cluj-Napoca municipality.",
@@ -62,7 +77,7 @@
       },
       {
         "expected": "Rutele și orarele transportului public.",
-        "got": "Rute și orare de transport public.",
+        "got": "Rute și orare de transport public",
         "title": "Transport public"
       }
     ]
