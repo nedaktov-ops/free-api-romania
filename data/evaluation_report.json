@@ -45,23 +45,23 @@
       },
       {
         "expected": "Romanian development regions in JSON format.",
-        "got": "Romania's development regions.",
+        "got": "Development regions of Romania",
         "title": "Regiuni de dezvoltare"
       },
       {
-        "expected": "Procurement carried out by public healthcare units.",
-        "got": "Public tenders conducted by health units.",
-        "title": "Licitații publice"
-      },
-      {
-        "expected": "Budget execution of Cluj-Napoca municipality.",
-        "got": "Local budgetary execution of the municipality.",
-        "title": "Bugetul municipiului"
+        "expected": "REST service for checking taxpayer VAT status.",
+        "got": "REST API for verifying VAT taxpayers.",
+        "title": "Starea fiscală a contribuabilului"
       },
       {
         "expected": "Public ANCPI geospatial data.",
         "got": "Public geospatial services.",
         "title": "Geoportal ANCPI"
+      },
+      {
+        "expected": "List of Romanian cities in JSON format.",
+        "got": "List of cities from Romania.",
+        "title": "Orașe din România"
       }
     ],
     "summary_ro": [
@@ -77,7 +77,7 @@
       },
       {
         "expected": "Rutele și orarele transportului public.",
-        "got": "Rute și orare de transport public",
+        "got": "Rute și orare de transport public.",
         "title": "Transport public"
       }
     ]
